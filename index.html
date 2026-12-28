@@ -768,8 +768,11 @@ function videoFor(c) {
   el.preload = "auto";
   el.crossOrigin = "anonymous";
   el.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none";
-  el.addEventListener("seeked", () => { if (window.STUDIO && STUDIO.editing && !P.playing) STUDIO.paint(); });
-  el.addEventListener("loadeddata", () => { if (window.STUDIO && STUDIO.editing && !P.playing) STUDIO.paint(); });
+  const repaint = () => { if (window.STUDIO && STUDIO.editing && !P.playing) STUDIO.paint(); };
+  el.addEventListener("seeked", repaint);
+  el.addEventListener("loadeddata", repaint);
+  el.addEventListener("canplay", repaint);
+  el.addEventListener("canplaythrough", repaint);
   document.body.appendChild(el);
   let node = null, gain = null;
   if (M.ctx) {
@@ -1596,6 +1599,8 @@ function openProject(p) {
   onCursor();
   renderStrip();
   saveDraft();
+  // first frames land asynchronously: repaint once the decoders have them
+  [200, 700, 1600].forEach(ms => setTimeout(() => { if (STUDIO.editing && !P.playing) paint(); }, ms));
 }
 
 STUDIO.openSample = async function () {
