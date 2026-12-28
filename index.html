@@ -1,0 +1,2895 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0e0b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SGHIR Studio">
+<meta name="description" content="SGHIR Studio - a video editor that runs in the browser.">
+<title>SGHIR Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d194ff'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='38' font-weight='bold' text-anchor='middle' fill='%23170a22'%3ES%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #0e0b14;
+  --panel: #201a29;
+  --accent: #d194ff;
+  --tint: #1a1026;
+  --deep: #a564fa;
+  --fg: #faf7ff;
+  --muted: #b4afbf;
+  --line: rgba(255, 255, 255, .08);
+  --sheet: #17131f;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  overscroll-behavior: none;
+}
+
+body { overflow: hidden; }
+
+#app { height: 100%; }
+
+.screen {
+  height: 100%;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: linear-gradient(180deg, var(--tint), var(--bg) 40%);
+}
+
+/* ---------- header ---------- */
+.header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 12px;
+  min-height: 52px;
+  flex: 0 0 auto;
+}
+
+.mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: linear-gradient(140deg, var(--accent), var(--deep));
+  display: grid;
+  place-items: center;
+  color: #170a22;
+  font-weight: 800;
+  font-size: 17px;
+  letter-spacing: -.5px;
+}
+
+.brand {
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 1.6px;
+  white-space: nowrap;
+}
+
+.spacer { flex: 1 1 auto; }
+
+.btn {
+  appearance: none;
+  border: 0;
+  border-radius: 13px;
+  background: var(--panel);
+  color: var(--fg);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 11px 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: transform .08s ease, opacity .15s ease;
+}
+
+.btn:active { transform: scale(.97); }
+.btn.small { font-size: 13px; padding: 9px 12px; border-radius: 11px; }
+.btn.primary { background: linear-gradient(140deg, var(--accent), var(--deep)); color: #18082a; font-weight: 800; }
+.btn.accent { color: var(--accent); }
+.btn.ghost { background: transparent; border: 1px solid var(--line); }
+.btn.bare { background: transparent; padding: 6px 8px; }
+.btn.wide { width: 100%; margin-top: 8px; padding: 13px; }
+.btn.grow { flex: 1 1 0; }
+.btn.dim { opacity: .3; }
+.btn.chip { background: transparent; border: 1px solid var(--line); color: var(--accent); font-size: 12px; padding: 6px 9px; border-radius: 10px; }
+.btn.back { font-size: 28px; line-height: 1; padding: 0 6px 4px; }
+.btn.icon { font-size: 20px; line-height: 1; padding: 6px 10px; }
+.btn.play { font-size: 18px; padding: 4px 12px; }
+.btn.zoom { font-size: 11px; color: var(--muted); padding: 4px 6px; min-width: 34px; }
+.btn:disabled { opacity: .35; }
+
+/* ---------- home ---------- */
+.home-page {
+  flex: 1 1 auto;
+  padding: 6px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.cover {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  min-height: 42vh;
+  background: linear-gradient(160deg, #2b1d3d, #120a1c 60%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  cursor: pointer;
+  margin-bottom: 14px;
+}
+
+.cover-art {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: .85;
+}
+
+.cover-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, .05), rgba(0, 0, 0, 0) 45%, rgba(7, 3, 23, .92));
+}
+
+.cover-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  background: rgba(16, 9, 33, .55);
+  border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(6px);
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .6px;
+}
+
+.cover-copy { position: relative; padding: 16px 18px 20px; }
+.cover-title { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
+.cover-sub { font-size: 14px; font-weight: 600; opacity: .9; margin-top: 4px; }
+
+.row { display: flex; gap: 9px; align-items: stretch; }
+.row .btn { margin-top: 8px; }
+.grow { flex: 1 1 0; }
+.btn.record { width: 96px; flex: 0 0 96px; }
+
+.link {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 16px 0 6px;
+  cursor: pointer;
+}
+
+.fine { color: var(--muted); font-size: 11.5px; line-height: 1.5; opacity: .8; padding-bottom: 8px; }
+
+/* ---------- editor ---------- */
+.stage {
+  flex: 1 1 auto;
+  min-height: 90px;
+  display: grid;
+  place-items: center;
+  background: #06050a;
+  overflow: hidden;
+}
+
+.preview {
+  display: block;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .55);
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  flex: 0 0 auto;
+}
+
+.clock { font-size: 11px; font-weight: 700; color: var(--fg); opacity: .9; letter-spacing: .3px; }
+
+.clip-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px 4px;
+  flex: 0 0 auto;
+}
+
+.clip-label {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  flex: 1 1 auto;
+  text-align: left;
+  padding: 4px 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.vsep { width: 1px; height: 18px; background: var(--line); margin: 0 4px; }
+
+/* ---------- strip ---------- */
+.strip {
+  height: 74px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #0b0812;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  flex: 0 0 auto;
+  position: relative;
+}
+.strip::-webkit-scrollbar { display: none; }
+.strip-inner { position: relative; height: 100%; padding: 6px 0; touch-action: none; }
+
+.clip-block {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #191321;
+  border: 1px solid transparent;
+}
+
+.clip-block.sel { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+
+.tile {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: .9;
+}
+
+.clip-tag {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 4px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, .55);
+  color: #fff;
+  pointer-events: none;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: linear-gradient(180deg, var(--accent), var(--deep));
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: ew-resize;
+}
+
+.handle::after { content: ""; width: 2px; height: 16px; background: rgba(0, 0, 0, .45); border-radius: 2px; }
+.handle.l { left: 0; border-radius: 6px 0 0 6px; }
+.handle.r { right: 0; border-radius: 0 6px 6px 0; }
+
+.playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: #fff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, .8);
+  pointer-events: none;
+}
+
+/* ---------- tools ---------- */
+.tools {
+  display: flex;
+  background: var(--panel);
+  flex: 0 0 auto;
+}
+
+.tool {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--fg);
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 2px 8px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.tool:active { opacity: .7; }
+.tool-ico { width: 22px; height: 22px; color: var(--accent); }
+.tool-ico svg { width: 100%; height: 100%; display: block; }
+.tool-label { font-size: 10.5px; font-weight: 700; letter-spacing: .2px; }
+
+.more {
+  display: flex;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom);
+  flex: 0 0 auto;
+}
+
+.more-btn {
+  flex: 1 1 0;
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 11px 2px;
+  border-radius: 0;
+}
+
+/* ---------- sheets ---------- */
+#sheets { position: fixed; inset: 0; pointer-events: none; z-index: 40; }
+
+.sheet-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity .18s ease;
+  backdrop-filter: blur(2px);
+}
+
+.sheet-back.in { opacity: 1; }
+
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  background: var(--sheet);
+  border-radius: 20px 20px 0 0;
+  padding: 6px 16px calc(14px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  transform: translateY(14px);
+  transition: transform .2s ease;
+  border-top: 1px solid var(--line);
+}
+
+.sheet-back.in .sheet { transform: translateY(0); }
+
+.sheet-head { display: flex; align-items: center; padding: 8px 0 4px; }
+.sheet-title { font-size: 16px; font-weight: 800; flex: 1 1 auto; }
+.sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+.sheet-actions { display: flex; gap: 8px; padding-top: 10px; }
+.sheet-actions .btn { margin-top: 0; padding: 13px; }
+
+.list { display: flex; flex-direction: column; gap: 2px; }
+
+.list-row {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 14.5px;
+  text-align: left;
+  padding: 13px 10px;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+
+.list-row.on { background: var(--tint); color: var(--accent); font-weight: 700; }
+.list-row:active { background: rgba(255, 255, 255, .05); }
+.tick { color: var(--accent); font-weight: 800; }
+
+.field-label { font-size: 11.5px; color: var(--muted); font-weight: 700; margin: 12px 0 5px; letter-spacing: .3px; }
+
+.field {
+  width: 100%;
+  background: #0f0b16;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  color: var(--fg);
+  font: inherit;
+  font-size: 15px;
+  padding: 11px 12px;
+  outline: none;
+}
+
+.field:focus { border-color: var(--accent); }
+.field.area { resize: none; line-height: 1.35; min-height: 74px; }
+
+.slider-name { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin: 12px 0 2px; color: var(--fg); }
+.slider-name b { color: var(--accent); font-weight: 800; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 26px;
+  background: transparent;
+  margin: 0;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, .14);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: -9px;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .5);
+}
+
+input[type="range"]::-moz-range-track { height: 5px; border-radius: 4px; background: rgba(255, 255, 255, .14); }
+input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--accent); }
+
+.note { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 8px 0; }
+.detail { font-size: 13px; font-weight: 700; color: var(--accent); margin: 10px 0 2px; }
+
+.check { display: flex; align-items: center; gap: 10px; font-size: 14px; padding: 11px 2px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+.seg { display: flex; gap: 6px; margin: 4px 0 2px; }
+.seg-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 6px;
+  border-radius: 10px;
+  flex: 1 1 0;
+  cursor: pointer;
+}
+.seg-btn.on { background: var(--tint); border-color: var(--accent); color: var(--accent); }
+
+.swatches { display: flex; gap: 8px; margin: 4px 0 2px; }
+.swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.swatch.on { border-color: var(--fg); box-shadow: 0 0 0 2px var(--accent); }
+
+.diagram { width: 100%; height: 150px; display: block; border-radius: 10px; background: #0b0812; }
+
+.bar { height: 6px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; margin: 10px 0 6px; }
+.bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--deep)); transition: width .2s linear; }
+
+.result-video { width: 100%; border-radius: 12px; background: #000; max-height: 46vh; display: block; margin-top: 6px; }
+.rec-preview { width: 100%; border-radius: 12px; background: #000; max-height: 40vh; display: block; }
+.policy { font-size: 12.5px; line-height: 1.55; color: var(--muted); white-space: pre-wrap; }
+
+/* ---------- toasts ---------- */
+#toasts { position: fixed; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+
+.toast {
+  background: rgba(28, 22, 40, .96);
+  border: 1px solid var(--line);
+  color: var(--fg);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 15px;
+  border-radius: 12px;
+  max-width: 88vw;
+  text-align: center;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  transition: opacity .4s ease, transform .4s ease;
+}
+
+.toast.out { opacity: 0; transform: translateY(6px); }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="sheets"></div>
+<div id="toasts"></div>
+<script src="mb.js"></script>
+<script>
+'use strict';
+/* ============================================================
+   SGHIR Studio — web edition
+   Core: helpers, project model, timeline math
+   ============================================================ */
+
+const FORMATS = ["Auto", "9:16", "16:9", "1:1", "4:5", "5:4", "3:4", "4:3", "2:3", "3:2", "21:9", "2.39:1", "Custom"];
+const LOOKS = ["Original", "Mono", "Amber", "Glacier", "Punch", "Dust", "Sunset", "Mint", "Negative"];
+const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+const INK_NAMES = ["White", "Gold", "Lilac", "Black", "Mint", "Red"];
+const INKS = ["#ffffff", "#ffcb58", "#db96ff", "#000000", "#96fff3", "#ff696f"];
+const THEMES = ["Dark Luxury", "Black Gold", "Neon Blue", "Titanium Red"];
+const PALETTES = [
+  { bg: "#0e0b14", panel: "#201a29", accent: "#d194ff", tint: "#1a1026", deep: "#a564fa" },
+  { bg: "#0a0a0a", panel: "#22201d", accent: "#ffd778", tint: "#211a0d", deep: "#e1a131" },
+  { bg: "#040c16", panel: "#0d2035", accent: "#57eaff", tint: "#081d33", deep: "#30adff" },
+  { bg: "#111113", panel: "#232328", accent: "#ff868d", tint: "#22171d", deep: "#f54a57" }
+];
+const MIN = 120;              // shortest clip edge, ms
+const MAX_PAST = 45;          // undo depth
+
+const uid = (() => { let n = 0; return () => "c" + (++n); })();
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const round2 = v => Math.round(v * 100) / 100;
+
+function time(ms) {
+  ms = Math.max(0, Math.round(ms));
+  const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+function precise(ms) {
+  ms = Math.max(0, Math.round(ms));
+  return time(ms) + "." + Math.floor((ms % 1000) / 100);
+}
+function seconds(ms) { return (ms / 1000).toFixed(3); }
+function readSeconds(text) {
+  const v = parseFloat(String(text).replace(",", "."));
+  if (!isFinite(v)) throw new Error("Enter a valid time in seconds.");
+  return Math.round(v * 1000);
+}
+function toast(msg, kind) {
+  const host = document.getElementById("toasts");
+  if (!host) return;
+  const t = document.createElement("div");
+  t.className = "toast" + (kind ? " " + kind : "");
+  t.textContent = msg;
+  host.appendChild(t);
+  setTimeout(() => t.classList.add("out"), 2600);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ---------- clip ---------- */
+function makeClip(media) {
+  return {
+    id: uid(),
+    src: media.src,          // object URL
+    name: media.name || "Clip",
+    type: media.type || "video/mp4",
+    w: media.w, h: media.h,
+    length: media.length,
+    in: 0,
+    out: media.length,
+    hasAudio: media.hasAudio !== false,
+    angle: 0, mirror: false, cover: false, zoom: 100, x: 0, y: 0,
+    look: 0, light: 0, contrast: 0, saturation: 0,
+    volume: 100, speed: 1, fade: false,
+    title: "", textX: 50, textY: 80, scale: 7, ink: INKS[0], style: 0
+  };
+}
+
+const width = c => (c.angle % 180 === 0 ? c.w : c.h);
+const height = c => (c.angle % 180 === 0 ? c.h : c.w);
+const span = c => Math.max(1, Math.round((c.out - c.in) / c.speed));
+
+function resetClip(c) {
+  const fresh = makeClip({ src: c.src, name: c.name, type: c.type, w: c.w, h: c.h, length: c.length, hasAudio: c.hasAudio });
+  fresh.id = c.id;
+  return fresh;
+}
+
+function untouched(c) {
+  return c.in === 0 && c.out === c.length && c.volume === 100 && !c.mirror && !c.cover &&
+    !c.fade && c.zoom === 100 && c.speed === 1 && !c.title && c.angle === 0 &&
+    c.light === 0 && c.saturation === 0 && c.contrast === 0 && c.look === 0 && c.x === 0 && c.y === 0;
+}
+
+/* ---------- project ---------- */
+function makeProject(clips) {
+  return { clips: clips.slice(), selected: 0, format: 0, customW: 9, customH: 16, music: null, musicLevel: 30 };
+}
+const current = p => p.clips[p.selected];
+
+function start(p, n) {
+  let t = 0;
+  for (let i = 0; i < n; i++) t += span(p.clips[i]);
+  return t;
+}
+function total(p) {
+  let t = 0;
+  for (const c of p.clips) t += span(c);
+  return t;
+}
+function indexAt(p, ms) {
+  let t = 0;
+  for (let i = 0; i < p.clips.length; i++) {
+    t += span(p.clips[i]);
+    if (ms < t) return i;
+  }
+  return p.clips.length - 1;
+}
+function pos(p, ms) {
+  const c = current(p);
+  return clamp(c.in + Math.round((ms - start(p, p.selected)) * c.speed), c.in, c.out);
+}
+function ratio(p) {
+  const c = p.clips[0];
+  if (p.format === 0) return width(c) / height(c);
+  if (p.format === FORMATS.length - 1) return p.customW / p.customH;
+  const a = FORMATS[p.format].split(":");
+  return parseFloat(a[0]) / parseFloat(a[1]);
+}
+function ratioName(p) {
+  return p.format === FORMATS.length - 1 ? p.customW + ":" + p.customH : FORMATS[p.format];
+}
+const even = v => 2 * Math.max(1, Math.round(v / 2));
+
+function outSize(p, preset) {
+  const r = ratio(p);
+  if (preset === 0) {
+    const c = p.clips[0];
+    if (p.format === 0) return [even(width(c)), even(height(c))];
+    const m = Math.min(width(c) / r, height(c));
+    return [even(m * r), even(m)];
+  }
+  const cap = preset === 2160 ? 3840 : preset === 1440 ? 2560 : preset === 1080 ? 1920 : preset === 720 ? 1280 : preset === 480 ? 854 : 960;
+  const h = Math.min(Math.min(cap, cap / r), r > 1 ? preset : preset / r);
+  return [even(r * h), even(h)];
+}
+function bitrate(w, h, level) {
+  return Math.round(Math.min(100e6, Math.max(1.2e6, w * h * [3.5, 7.5, 11.0][level])));
+}
+
+/* ---------- edits (all throw on invalid input; caller restores) ---------- */
+function split(p, mark) {
+  const c = current(p);
+  if (mark - c.in < MIN || c.out - mark < MIN) throw new Error("Move at least 0.12 s from each edge.");
+  const second = Object.assign({}, c, { id: uid() });
+  second.in = mark;
+  c.out = mark;
+  p.clips.splice(p.selected + 1, 0, second);
+  p.selected++;
+}
+function cut(p, from, to, remove) {
+  const c = current(p);
+  if (from < c.in || to > c.out || from >= to) throw new Error("Choose a range inside this clip.");
+  if (!remove) { c.in = from; c.out = to; return; }
+  if (from === c.in && to === c.out) throw new Error("Use Delete to remove a whole clip.");
+  if (from === c.in) c.in = to;
+  else if (to === c.out) c.out = from;
+  else {
+    const end = Object.assign({}, c, { id: uid() });
+    end.in = to;
+    c.out = from;
+    p.clips.splice(p.selected + 1, 0, end);
+  }
+}
+function move(p, dest) {
+  if (dest < 0 || dest >= p.clips.length) return;
+  const c = p.clips.splice(p.selected, 1)[0];
+  p.clips.splice(dest, 0, c);
+  p.selected = dest;
+}
+
+/* ---------- persistence ---------- */
+function snapshot(p) {
+  return JSON.stringify({
+    clips: p.clips.map(c => Object.assign({}, c)),
+    selected: p.selected, format: p.format, customW: p.customW, customH: p.customH,
+    music: p.music, musicLevel: p.musicLevel
+  });
+}
+function restore(json) {
+  const o = JSON.parse(json);
+  const p = {
+    clips: o.clips.map(c => Object.assign(makeClip({ src: c.src, name: c.name, type: c.type, w: c.w, h: c.h, length: c.length, hasAudio: c.hasAudio }), c)),
+    selected: o.selected, format: o.format, customW: o.customW, customH: o.customH,
+    music: o.music, musicLevel: o.musicLevel
+  };
+  p.selected = clamp(p.selected, 0, p.clips.length - 1);
+  return p;
+}
+
+'use strict';
+/* ============================================================
+   Engine: media, audio graph, frame renderer, transport
+   ============================================================ */
+
+const M = {
+  ctx: null, master: null, recDest: null,
+  videos: new Map(),      // clip id -> {el, node, gain}
+  music: null,            // {el, gain}
+  thumbs: new Map(),      // src -> [dataURL]
+  thumbsBusy: new Set()
+};
+
+function audioReady() {
+  if (!M.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    M.ctx = new AC();
+    M.master = M.ctx.createGain();
+    M.master.gain.value = 1;
+    M.master.connect(M.ctx.destination);
+    M.recDest = M.ctx.createMediaStreamDestination();
+  }
+  if (M.ctx.state === "suspended") M.ctx.resume().catch(() => {});
+  return M.ctx;
+}
+
+/* one <video> per clip, audio routed through the graph */
+function videoFor(c) {
+  let v = M.videos.get(c.id);
+  if (v && v.el.getAttribute("data-src") === c.src) return v;
+  if (v) releaseClip(c.id);
+  const el = document.createElement("video");
+  el.src = c.src;
+  el.setAttribute("data-src", c.src);
+  el.playsInline = true;
+  el.setAttribute("playsinline", "");
+  el.setAttribute("webkit-playsinline", "");
+  el.preload = "auto";
+  el.crossOrigin = "anonymous";
+  el.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none";
+  el.addEventListener("seeked", () => { if (window.STUDIO && STUDIO.editing && !P.playing) STUDIO.paint(); });
+  el.addEventListener("loadeddata", () => { if (window.STUDIO && STUDIO.editing && !P.playing) STUDIO.paint(); });
+  document.body.appendChild(el);
+  let node = null, gain = null;
+  if (M.ctx) {
+    try {
+      node = M.ctx.createMediaElementSource(el);
+      gain = M.ctx.createGain();
+      gain.gain.value = (c.volume === undefined ? 100 : c.volume) / 100;
+      node.connect(gain).connect(M.master);
+    } catch (e) { node = null; gain = null; }
+  }
+  v = { el, node, gain };
+  M.videos.set(c.id, v);
+  return v;
+}
+
+function releaseClip(id) {
+  const v = M.videos.get(id);
+  if (!v) return;
+  try { v.el.pause(); } catch (e) {}
+  try { v.el.removeAttribute("src"); v.el.load(); } catch (e) {}
+  try { if (v.node) v.node.disconnect(); if (v.gain) v.gain.disconnect(); } catch (e) {}
+  v.el.remove();
+  M.videos.delete(id);
+}
+
+function releaseAll() {
+  for (const id of Array.from(M.videos.keys())) releaseClip(id);
+  if (M.music) {
+    try { M.music.el.pause(); M.music.el.remove(); if (M.music.gain) M.music.gain.disconnect(); } catch (e) {}
+    M.music = null;
+  }
+}
+
+function applyGains(p) {
+  if (!M.ctx) return;
+  for (const c of p.clips) {
+    const v = M.videos.get(c.id);
+    if (v && v.gain) v.gain.gain.value = Math.max(0, Math.min(1.5, c.volume / 100));
+  }
+  if (M.music) M.music.gain.gain.value = Math.max(0, Math.min(1, p.musicLevel / 100));
+}
+
+function musicFor(p) {
+  if (!p.music) {
+    if (M.music) {
+      try { M.music.el.pause(); M.music.el.remove(); M.music.gain.disconnect(); } catch (e) {}
+      M.music = null;
+    }
+    return null;
+  }
+  if (M.music && M.music.el.getAttribute("data-src") === p.music.src) {
+    M.music.gain.gain.value = p.musicLevel / 100;
+    return M.music;
+  }
+  if (M.music) {
+    try { M.music.el.pause(); M.music.el.remove(); M.music.gain.disconnect(); } catch (e) {}
+    M.music = null;
+  }
+  const el = document.createElement("audio");
+  el.src = p.music.src;
+  el.setAttribute("data-src", p.music.src);
+  el.loop = true;
+  el.preload = "auto";
+  el.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.01";
+  document.body.appendChild(el);
+  let gain = null;
+  if (M.ctx) {
+    try {
+      const node = M.ctx.createMediaElementSource(el);
+      gain = M.ctx.createGain();
+      gain.gain.value = p.musicLevel / 100;
+      node.connect(gain).connect(M.master);
+    } catch (e) { gain = null; }
+  }
+  M.music = { el, gain: gain || { gain: { value: 0 } } };
+  return M.music;
+}
+
+/* ---------- media probing ---------- */
+function probe(file) {
+  return new Promise((resolve, reject) => {
+    const src = URL.createObjectURL(file);
+    const v = document.createElement("video");
+    v.preload = "metadata";
+    v.playsInline = true;
+    v.muted = true;
+    v.src = src;
+    let done = false;
+    const finish = ok => {
+      if (done) return;
+      done = true;
+      if (!ok) { URL.revokeObjectURL(src); reject(new Error("Could not read " + (file.name || "this file"))); }
+    };
+    v.addEventListener("loadedmetadata", () => {
+      let hasAudio = true;
+      try {
+        if (typeof v.captureStream === "function" || typeof v.mozCaptureStream === "function") {
+          const s = (v.captureStream || v.mozCaptureStream).call(v);
+          if (s && typeof s.getAudioTracks === "function") {
+            const tracks = s.getAudioTracks();
+            if (tracks.length === 0) hasAudio = false;
+            tracks.forEach(t => { try { s.removeTrack(t); } catch (e) {} });
+          }
+        }
+      } catch (e) {}
+      if (!done) {
+        done = true;
+        const length = Math.round(v.duration * 1000);
+        if (!(length > 0) || !v.videoWidth) { URL.revokeObjectURL(src); reject(new Error("No video track in " + (file.name || "this file"))); return; }
+        resolve({ src, name: file.name || "Clip", type: file.type || "video/mp4", w: v.videoWidth, h: v.videoHeight, length, hasAudio });
+      }
+    }, { once: true });
+    v.addEventListener("error", () => finish(false), { once: true });
+    setTimeout(() => finish(false), 15000);
+  });
+}
+
+function probeAudio(file) {
+  return new Promise((resolve, reject) => {
+    const src = URL.createObjectURL(file);
+    const a = document.createElement("audio");
+    a.preload = "metadata";
+    a.src = src;
+    let done = false;
+    a.addEventListener("loadedmetadata", () => {
+      if (done) return; done = true;
+      const length = Math.round(a.duration * 1000);
+      if (!(length > 0)) { URL.revokeObjectURL(src); reject(new Error("Could not read this audio file.")); return; }
+      resolve({ src, name: file.name || "Music", type: file.type || "audio/mpeg", length });
+    }, { once: true });
+    a.addEventListener("error", () => { if (!done) { done = true; URL.revokeObjectURL(src); reject(new Error("Could not read this audio file.")); } }, { once: true });
+    setTimeout(() => { if (!done) { done = true; URL.revokeObjectURL(src); reject(new Error("Could not read this audio file.")); } }, 15000);
+  });
+}
+
+/* ---------- filmstrip thumbnails ---------- */
+async function thumbnails(src, length) {
+  if (M.thumbs.has(src) || M.thumbsBusy.has(src)) return;
+  M.thumbsBusy.add(src);
+  const out = [];
+  const v = document.createElement("video");
+  v.src = src; v.muted = true; v.playsInline = true; v.preload = "auto";
+  v.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.01";
+  document.body.appendChild(v);
+  const canvas = document.createElement("canvas");
+  canvas.width = 96; canvas.height = 108;
+  const g = canvas.getContext("2d");
+  const seek = t => new Promise(res => {
+    let done = false;
+    const ok = () => { if (!done) { done = true; v.removeEventListener("seeked", ok); res(); } };
+    v.addEventListener("seeked", ok);
+    try { v.currentTime = Math.min(Math.max(0, t), Math.max(0, (v.duration || 0) - 0.05)); } catch (e) { ok(); }
+    setTimeout(ok, 1200);
+  });
+  try {
+    await new Promise(res => {
+      if (v.readyState >= 1) return res();
+      v.addEventListener("loadedmetadata", res, { once: true });
+      setTimeout(res, 4000);
+    });
+    for (let i = 0; i < 8; i++) {
+      await seek((2 * i + 1) * length / 16000);
+      const sw = v.videoWidth || 16, sh = v.videoHeight || 9;
+      const scale = Math.max(96 / sw, 108 / sh);
+      g.fillStyle = "#000"; g.fillRect(0, 0, 96, 108);
+      g.drawImage(v, (96 - sw * scale) / 2, (108 - sh * scale) / 2, sw * scale, sh * scale);
+      out.push(canvas.toDataURL("image/jpeg", 0.6));
+    }
+    M.thumbs.set(src, out);
+  } catch (e) {
+    M.thumbs.set(src, out);
+  } finally {
+    v.remove();
+    M.thumbsBusy.delete(src);
+  }
+  if (window.STUDIO) window.STUDIO.stripDirty();
+}
+
+/* ---------- colour ---------- */
+function lookFilter(c) {
+  let css = "";
+  let tone = null;
+  switch (c.look) {
+    case 1: css += "grayscale(1)"; break;
+    case 2: tone = [1.15, 1.02, 0.76]; break;
+    case 3: tone = [0.78, 1.03, 1.22]; break;
+    case 4: css += "contrast(1.17)"; break;
+    case 5: css += "saturate(0.58) brightness(1.06)"; tone = [1.1, 1, 0.84]; break;
+    case 6: tone = [1.22, 0.84, 1.05]; break;
+    case 7: tone = [0.86, 1.16, 1.04]; break;
+    case 8: css += "invert(1)"; break;
+  }
+  if (c.light) css += " brightness(" + (1 + c.light / 200).toFixed(3) + ")";
+  if (c.contrast) css += " contrast(" + (1 + c.contrast / 150).toFixed(3) + ")";
+  if (c.saturation) css += " saturate(" + Math.max(0, 1 + c.saturation / 100).toFixed(3) + ")";
+  return { css: css.trim(), tone };
+}
+
+function toneMultiply(ctx, W, H, tone) {
+  const top = Math.max(tone[0], tone[1], tone[2]);
+  const bright = top > 1 ? top : 1;
+  if (bright > 1.001) {
+    // pre-brighten, then multiply by the per-channel remainder
+  }
+  const rgb = tone.map(v => Math.round(clamp(v / bright, 0, 1) * 255));
+  ctx.save();
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
+}
+
+/* ---------- frame drawing ---------- */
+function drawVideo(ctx, W, H, c) {
+  const v = M.videos.get(c.id);
+  if (!v || !v.el.videoWidth) return false;
+  const nw = v.el.videoWidth, nh = v.el.videoHeight;
+  const swap = c.angle % 180 !== 0;
+  const ew = swap ? nh : nw, eh = swap ? nw : nh;
+  let scale = (c.cover ? Math.max(W / ew, H / eh) : Math.min(W / ew, H / eh)) * c.zoom / 100;
+  const offX = -Math.max(0, scale * ew - W) * c.x / 200;
+  const offY = -Math.max(0, scale * eh - H) * c.y / 200;
+  const look = lookFilter(c);
+  ctx.save();
+  if (look.css) ctx.filter = look.css;
+  ctx.translate(W / 2 + offX, H / 2 + offY);
+  if (c.angle) ctx.rotate(c.angle * Math.PI / 180);
+  if (c.mirror) ctx.scale(-1, 1);
+  try { ctx.drawImage(v.el, -nw * scale / 2, -nh * scale / 2, nw * scale, nh * scale); } catch (e) {}
+  ctx.restore();
+  if (look.tone) {
+    if (Math.max.apply(null, look.tone) > 1) {
+      const top = Math.max.apply(null, look.tone);
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      ctx.fillStyle = "rgba(255,255,255," + (top - 1).toFixed(3) + ")";
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+    toneMultiply(ctx, W, H, look.tone);
+  }
+  return true;
+}
+
+function drawText(ctx, W, H, c) {
+  if (!c.title) return;
+  const lines = c.title.split("\n");
+  const family = c.style === 2 ? 'Georgia, "Times New Roman", serif' : '-apple-system, "Helvetica Neue", Arial, sans-serif';
+  let size = Math.min(Math.min(W, H) * c.scale / 100, 300);
+  const weight = c.style === 2 ? "700" : "800";
+  const setFont = () => { ctx.font = weight + " " + size + "px " + family; };
+  setFont();
+  let longest = 1;
+  for (const l of lines) longest = Math.max(longest, ctx.measureText(l).width);
+  let lh = size * 1.16;
+  const fitW = (W * 0.88) / longest, fitH = (H * 0.7) / (lines.length * lh);
+  size = Math.max(6, size * Math.min(1, Math.min(fitW, fitH)));
+  setFont();
+  lh = size * 1.16;
+  longest = 1;
+  for (const l of lines) longest = Math.max(longest, ctx.measureText(l).width);
+  const pad = Math.max(2, size * 0.24);
+  const bw = Math.min(W, longest + pad * 2);
+  const bh = lh * lines.length + pad * 2;
+  const left = (c.textX / 100) * Math.max(0, W - bw);
+  const top = (c.textY / 100) * Math.max(0, H - bh);
+  const cx = left + bw / 2;
+  const cy = top + bh / 2;
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (c.style === 1) {
+    ctx.fillStyle = "rgba(8,6,17,0.75)";
+    const r = Math.min(pad, 18);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(left, top, bw, bh, r);
+    else ctx.rect(left, top, bw, bh);
+    ctx.fill();
+  }
+  ctx.shadowColor = "rgba(0,0,0,0.93)";
+  ctx.shadowBlur = Math.max(1, pad * 0.49);
+  ctx.shadowOffsetY = Math.max(1, pad * 0.16);
+  ctx.fillStyle = c.ink || "#ffffff";
+  for (let i = 0; i < lines.length; i++) {
+    ctx.fillText(lines[i], cx, top + pad + lh * (i + 0.5));
+  }
+  ctx.restore();
+}
+
+function render(ctx, W, H, p, ms) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  ctx.filter = "none";
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  if (!p.clips.length) return;
+  const idx = indexAt(p, ms);
+  const c = p.clips[idx];
+  const local = ms - start(p, idx);
+  drawVideo(ctx, W, H, c);
+  drawText(ctx, W, H, c);
+  if (c.fade) {
+    const len = span(c);
+    const ramp = Math.min(420, Math.max(1, len / 3));
+    const f = Math.min(1, Math.min(local, len - local) / ramp);
+    if (f < 1) {
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, f)).toFixed(3) + ")";
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+  }
+}
+
+/* ---------- transport ---------- */
+const P = { playing: false, cursor: 0, anchor: 0, anchorPos: 0, raf: 0, activeId: null };
+
+function syncVideoAt(p, ms) {
+  const idx = indexAt(p, ms);
+  const c = p.clips[idx];
+  const local = ms - start(p, idx);
+  const want = clamp(c.in + local * c.speed, c.in, Math.max(c.in, c.out - 1));
+  for (const other of p.clips) {
+    if (other.id === c.id) continue;
+    const v = M.videos.get(other.id);
+    if (v && !v.el.paused) { try { v.el.pause(); } catch (e) {} }
+  }
+  const v = M.videos.get(c.id);
+  if (!v) return;
+  try { v.el.playbackRate = c.speed; } catch (e) {}
+  if (Math.abs(v.el.currentTime * 1000 - want) > 90) {
+    try { v.el.currentTime = want / 1000; } catch (e) {}
+  }
+  if (P.playing && v.el.paused) v.el.play().catch(() => {});
+  P.activeId = c.id;
+}
+
+function seek(ms, quiet) {
+  const p = STUDIO.project;
+  if (!p) return;
+  P.cursor = clamp(ms, 0, Math.max(0, total(p) - 1));
+  p.selected = indexAt(p, P.cursor);
+  P.anchorPos = P.cursor;
+  P.anchor = performance.now();
+  if (P.playing) syncVideoAt(p, P.cursor);
+  else {
+    // pause everything, position the active clip, draw after the seek lands
+    for (const c of p.clips) {
+      const v = M.videos.get(c.id);
+      if (v && !v.el.paused) { try { v.el.pause(); } catch (e) {} }
+    }
+    const c = p.clips[indexAt(p, P.cursor)];
+    const v = M.videos.get(c.id);
+    const local = P.cursor - start(p, indexAt(p, P.cursor));
+    const want = clamp(c.in + local * c.speed, c.in, Math.max(c.in, c.out - 1));
+    if (v) {
+      try { v.el.playbackRate = c.speed; } catch (e) {}
+      try { v.el.currentTime = want / 1000; } catch (e) {}
+    }
+    if (M.music && p.music) {
+      try { M.music.el.currentTime = (P.cursor / 1000) % Math.max(0.2, p.music.length / 1000); } catch (e) {}
+    }
+  }
+  if (!quiet) STUDIO.paint();
+  STUDIO.onCursor();
+}
+
+function play() {
+  const p = STUDIO.project;
+  if (!p || !p.clips.length) return;
+  audioReady();
+  if (P.cursor >= total(p) - 10) seek(0);
+  P.playing = true;
+  P.anchor = performance.now();
+  P.anchorPos = P.cursor;
+  syncVideoAt(p, P.cursor);
+  if (p.music) {
+    const m = musicFor(p);
+    if (m) {
+      try { m.el.currentTime = (P.cursor / 1000) % Math.max(0.2, p.music.length / 1000); } catch (e) {}
+      m.el.play().catch(() => {});
+    }
+  }
+  STUDIO.onPlay(true);
+  tick();
+}
+
+function pause() {
+  const p = STUDIO.project;
+  P.playing = false;
+  if (p) for (const c of p.clips) {
+    const v = M.videos.get(c.id);
+    if (v && !v.el.paused) { try { v.el.pause(); } catch (e) {} }
+  }
+  if (M.music) { try { M.music.el.pause(); } catch (e) {} }
+  cancelAnimationFrame(P.raf);
+  STUDIO.onPlay(false);
+}
+
+function tick() {
+  const p = STUDIO.project;
+  if (!P.playing || !p) return;
+  const now = performance.now();
+  const ms = P.anchorPos + (now - P.anchor);
+  if (ms >= total(p)) {
+    P.cursor = Math.max(0, total(p) - 1);
+    pause();
+    seek(0);
+    return;
+  }
+  P.cursor = ms;
+  const idx = indexAt(p, ms);
+  if (p.selected !== idx) { p.selected = idx; STUDIO.onSelection(); }
+  if (P.activeId !== p.clips[idx].id) syncVideoAt(p, ms);
+  STUDIO.paint();
+  STUDIO.onCursor();
+  P.raf = requestAnimationFrame(tick);
+}
+
+'use strict';
+/* ============================================================
+   UI: shell, home, editor, sheets, controls
+   ============================================================ */
+
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  if (props) for (const k in props) {
+    const v = props[k];
+    if (v === undefined || v === null || v === false) continue;
+    if (k === "class") n.className = v;
+    else if (k === "style") n.style.cssText = v;
+    else if (k === "text") n.textContent = v;
+    else if (k === "html") n.innerHTML = v;
+    else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === "dataset") Object.assign(n.dataset, v);
+    else n.setAttribute(k, v === true ? "" : v);
+  }
+  const add = k => {
+    if (k === null || k === undefined || k === false || k === "") return;
+    if (Array.isArray(k)) return k.forEach(add);
+    n.appendChild(typeof k === "string" || typeof k === "number" ? document.createTextNode(String(k)) : k);
+  };
+  kids.forEach(add);
+  return n;
+}
+
+const STUDIO = {
+  project: null,
+  theme: 0,
+  past: [],
+  future: [],
+  editing: false,
+  canvas: null,
+  ctx: null,
+  stage: null,
+  stripEl: null,
+  draft: null
+};
+
+/* ---------- theme ---------- */
+function applyTheme(i) {
+  STUDIO.theme = i;
+  const t = PALETTES[i];
+  const r = document.documentElement.style;
+  r.setProperty("--bg", t.bg);
+  r.setProperty("--panel", t.panel);
+  r.setProperty("--accent", t.accent);
+  r.setProperty("--tint", t.tint);
+  r.setProperty("--deep", t.deep);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", t.bg);
+  try { localStorage.setItem("sghir.theme", String(i)); } catch (e) {}
+}
+
+/* ---------- header ---------- */
+function header(edit) {
+  const mark = el("div", { class: "mark" }, el("span", { text: "S" }));
+  const title = el("div", { class: "brand", text: "SGHIR STUDIO" });
+  const right = edit
+    ? el("button", { class: "btn primary small", onclick: () => STUDIO.exportSheet() }, "↑ Export")
+    : el("button", { class: "btn ghost small accent", onclick: () => STUDIO.themeSheet() }, "◉ Theme");
+  const left = edit ? el("button", { class: "btn bare back", onclick: () => STUDIO.leave() }, "‹") : null;
+  return el("div", { class: "header" }, left, mark, title, el("div", { class: "spacer" }), right);
+}
+
+/* ---------- home ---------- */
+function homeScreen() {
+  STUDIO.editing = false;
+  pause();
+  releaseAll();
+  STUDIO.project = null;
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const screen = el("div", { class: "screen" });
+  screen.appendChild(header(false));
+
+  const page = el("div", { class: "home-page" });
+
+  const cover = el("div", { class: "cover", id: "cover" },
+    el("div", { class: "cover-art" }),
+    el("div", { class: "cover-fade" }),
+    el("div", { class: "cover-tag", text: "▶  DEMO   00:08" }),
+    el("div", { class: "cover-copy" },
+      el("div", { class: "cover-title", text: "Afterglow" }),
+      el("div", { class: "cover-sub", text: "Open sample project  →" })
+    )
+  );
+  cover.addEventListener("click", () => STUDIO.openSample());
+  page.appendChild(cover);
+
+  const newBtn = el("button", { class: "btn primary wide", onclick: () => STUDIO.pickVideos() }, "＋   New project");
+  const recBtn = el("button", { class: "btn accent wide record", onclick: () => STUDIO.record() }, "Record");
+  page.appendChild(el("div", { class: "row" }, el("div", { class: "grow" }, newBtn), recBtn));
+
+  if (STUDIO.draft) {
+    page.appendChild(el("button", { class: "btn wide", onclick: () => STUDIO.resumeDraft() }, "Resume last edit    →"));
+  }
+  page.appendChild(el("button", { class: "link", onclick: () => STUDIO.privacySheet() }, "Privacy    ·    Manage local data"));
+  page.appendChild(el("div", { class: "fine", text: "Works in Safari, Chrome and any modern browser. Your files never leave this device." }));
+  screen.appendChild(page);
+  app.appendChild(screen);
+
+  // demo artwork from the sample file if it is present
+  const probeImg = document.createElement("video");
+  probeImg.src = "sample.mp4";
+  probeImg.muted = true; probeImg.playsInline = true; probeImg.preload = "metadata";
+  probeImg.addEventListener("loadedmetadata", () => {
+    probeImg.currentTime = 0.4;
+    probeImg.addEventListener("seeked", () => {
+      const c = document.createElement("canvas");
+      c.width = 96; c.height = 96;
+      const g = c.getContext("2d");
+      const s = Math.max(96 / probeImg.videoWidth, 96 / probeImg.videoHeight);
+      g.drawImage(probeImg, (96 - probeImg.videoWidth * s) / 2, (96 - probeImg.videoHeight * s) / 2, probeImg.videoWidth * s, probeImg.videoHeight * s);
+      const art = document.querySelector(".cover-art");
+      if (art) art.style.backgroundImage = "url(" + c.toDataURL("image/jpeg", 0.7) + ")";
+    }, { once: true });
+  }, { once: true });
+  probeImg.addEventListener("error", () => { const cv = document.getElementById("cover"); if (cv) cv.style.display = "none"; }, { once: true });
+}
+
+/* ---------- editor ---------- */
+function editorScreen() {
+  const app = document.getElementById("app");
+  app.innerHTML = "";
+  const screen = el("div", { class: "screen editor" });
+  screen.appendChild(header(true));
+
+  const stage = el("div", { class: "stage" });
+  const canvas = el("canvas", { class: "preview" });
+  canvas.addEventListener("click", () => STUDIO.toggle());
+  stage.appendChild(canvas);
+  screen.appendChild(stage);
+
+  const clock = el("div", { class: "clock", id: "clock" });
+  const playBtn = el("button", { class: "btn bare play", id: "playBtn", onclick: () => STUDIO.toggle() }, "▶");
+  const undoBtn = el("button", { class: "btn bare icon", id: "undoBtn", onclick: () => STUDIO.undo() }, "↶");
+  const redoBtn = el("button", { class: "btn bare icon", id: "redoBtn", onclick: () => STUDIO.redo() }, "↷");
+  const ratioBtn = el("button", { class: "btn chip", id: "ratioBtn", onclick: () => STUDIO.formatSheet() }, "Auto ▾");
+  screen.appendChild(el("div", { class: "transport" }, clock, el("div", { class: "spacer" }), playBtn, undoBtn, redoBtn, ratioBtn));
+
+  const selLabel = el("button", { class: "clip-label", id: "clipLabel", onclick: () => STUDIO.manageSheet() });
+  screen.appendChild(el("div", { class: "clip-row" },
+    el("button", { class: "btn bare icon", onclick: () => STUDIO.skip(-1) }, "‹"),
+    selLabel,
+    el("button", { class: "btn bare icon", onclick: () => STUDIO.skip(1) }, "›"),
+    el("div", { class: "vsep" }),
+    el("button", { class: "btn bare icon", onclick: () => STUDIO.zoomStrip(0.66) }, "−"),
+    el("button", { class: "btn bare zoom", id: "zoomLabel", onclick: () => STUDIO.zoomStrip(0) }, "1×"),
+    el("button", { class: "btn bare icon", onclick: () => STUDIO.zoomStrip(1.5) }, "+"),
+    el("button", { class: "btn accent small", onclick: () => STUDIO.pickVideos(true) }, "＋ Clip")
+  ));
+
+  const strip = el("div", { class: "strip", id: "strip" });
+  screen.appendChild(strip);
+
+  const tools = el("div", { class: "tools" },
+    toolBtn("Split", "split", () => STUDIO.splitAtCursor()),
+    toolBtn("Trim", "trim", () => STUDIO.trimSheet()),
+    toolBtn("Frame", "frame", () => STUDIO.frameSheet()),
+    toolBtn("Text", "text", () => STUDIO.textSheet()),
+    toolBtn("Audio", "audio", () => STUDIO.audioSheet()),
+    toolBtn("Looks", "looks", () => STUDIO.looksSheet())
+  );
+  screen.appendChild(tools);
+  const more = el("div", { class: "more" });
+  [["Speed", () => STUDIO.speedSheet()], ["Adjust", () => STUDIO.adjustSheet()], ["Clips", () => STUDIO.manageSheet()],
+   ["Fade", () => STUDIO.fadeToggle()], ["Reset", () => STUDIO.resetSheet()]].forEach(([n, fn]) => {
+    more.appendChild(el("button", { class: "btn bare more-btn", onclick: () => { pause(); fn(); } }, n));
+  });
+  screen.appendChild(more);
+
+  app.appendChild(screen);
+  STUDIO.canvas = canvas;
+  STUDIO.ctx = canvas.getContext("2d");
+  STUDIO.stage = stage;
+  STUDIO.stripEl = strip;
+  STUDIO.editing = true;
+  requestAnimationFrame(() => { fitCanvas(); paint(); renderStrip(); });
+}
+
+function toolBtn(label, kind, action) {
+  const svg = {
+    split: '<circle cx="6" cy="7" r="3.3"/><circle cx="6" cy="21" r="3.3"/><line x1="9" y1="9" x2="24" y2="23"/><line x1="9" y1="19" x2="24" y2="5"/>',
+    trim: '<line x1="6" y1="4" x2="6" y2="24"/><line x1="22" y1="4" x2="22" y2="24"/><line x1="6" y1="8" x2="22" y2="8"/><line x1="6" y1="20" x2="22" y2="20"/>',
+    frame: '<line x1="8" y1="3" x2="8" y2="20"/><line x1="8" y1="20" x2="25" y2="20"/><line x1="3" y1="8" x2="20" y2="8"/><line x1="20" y1="8" x2="20" y2="25"/>',
+    text: '<line x1="5" y1="5" x2="23" y2="5"/><line x1="14" y1="5" x2="14" y2="23"/><line x1="10" y1="23" x2="18" y2="23"/>',
+    audio: '<line x1="4" y1="10" x2="4" y2="18"/><line x1="8" y1="6" x2="8" y2="22"/><line x1="12" y1="3" x2="12" y2="25"/><line x1="16" y1="8" x2="16" y2="20"/><line x1="20" y1="11" x2="20" y2="17"/>',
+    looks: '<circle cx="14" cy="10" r="7"/><circle cx="9" cy="18" r="7"/><circle cx="19" cy="18" r="7"/>'
+  }[kind];
+  return el("button", { class: "tool", onclick: () => { pause(); action(); } },
+    el("div", { class: "tool-ico", html: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">' + svg + "</svg>" }),
+    el("div", { class: "tool-label", text: label })
+  );
+}
+
+function fitCanvas() {
+  const p = STUDIO.project;
+  if (!p || !STUDIO.stage) return;
+  const box = STUDIO.stage.getBoundingClientRect();
+  const r = ratio(p);
+  let h = Math.min(box.height - 8, (box.width - 8) / r);
+  h = Math.max(60, h);
+  const w = h * r;
+  STUDIO.canvas.style.width = Math.round(w) + "px";
+  STUDIO.canvas.style.height = Math.round(h) + "px";
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const pw = Math.min(720, Math.round(w * scale)), ph = Math.round(pw / r);
+  STUDIO.canvas.width = pw;
+  STUDIO.canvas.height = ph;
+  paint();
+}
+
+function paint() {
+  const p = STUDIO.project;
+  if (!p || !STUDIO.ctx) return;
+  render(STUDIO.ctx, STUDIO.canvas.width, STUDIO.canvas.height, p, P.cursor);
+  if (STUDIO.exportCtx) {
+    render(STUDIO.exportCtx, STUDIO.exportCtx.canvas.width, STUDIO.exportCtx.canvas.height, p, P.cursor);
+  }
+}
+
+function onCursor() {
+  const p = STUDIO.project;
+  if (!p) return;
+  const c = p.clips[p.selected];
+  const clock = document.getElementById("clock");
+  if (clock) clock.textContent = precise(P.cursor) + " / " + time(total(p));
+  const label = document.getElementById("clipLabel");
+  if (label) label.textContent = "Clip " + (p.selected + 1) + " / " + p.clips.length + "   ·   " + c.speed + "×" + (c.fade ? "   ◐" : "");
+  const ratioBtn = document.getElementById("ratioBtn");
+  if (ratioBtn) ratioBtn.textContent = ratioName(p) + " ▾";
+  const undoBtn = document.getElementById("undoBtn"), redoBtn = document.getElementById("redoBtn");
+  if (undoBtn) undoBtn.classList.toggle("dim", !STUDIO.past.length);
+  if (redoBtn) redoBtn.classList.toggle("dim", !STUDIO.future.length);
+  stripPlayhead();
+}
+
+function onPlay(playing) {
+  const b = document.getElementById("playBtn");
+  if (b) b.textContent = playing ? "Ⅱ" : "▶";
+}
+
+/* ---------- sheets ---------- */
+function sheet(title, build, opts) {
+  opts = opts || {};
+  const host = document.getElementById("sheets");
+  const back = el("div", { class: "sheet-back" });
+  const body = el("div", { class: "sheet-body" });
+  const close = () => { back.remove(); if (opts.onClose) opts.onClose(); };
+  const actions = el("div", { class: "sheet-actions" });
+  if (opts.apply) {
+    actions.appendChild(el("button", { class: "btn primary grow", onclick: () => {
+      try {
+        if (opts.onApply) opts.onApply();
+        close();
+      } catch (e) { toast(e.message || String(e)); }
+    } }, opts.apply));
+  }
+  actions.appendChild(el("button", { class: "btn grow", onclick: close }, opts.cancel || (opts.apply ? "Cancel" : "Close")));
+  const panel = el("div", { class: "sheet" },
+    el("div", { class: "sheet-head" }, el("div", { class: "sheet-title", text: title }), el("button", { class: "btn bare icon", onclick: close }, "✕")),
+    body, actions);
+  back.appendChild(panel);
+  back.addEventListener("click", e => { if (e.target === back) close(); });
+  host.appendChild(back);
+  build(body);
+  requestAnimationFrame(() => back.classList.add("in"));
+  return { close, body, panel };
+}
+
+function listSheet(title, items, selected, onPick) {
+  const s = sheet(title, body => {
+    items.forEach((it, i) => {
+      body.appendChild(el("button", {
+        class: "list-row" + (i === selected ? " on" : ""),
+        onclick: () => { s.close(); onPick(i); }
+      }, el("span", { text: it }), i === selected ? el("span", { class: "tick", text: "✓" }) : null));
+    });
+  });
+  return s;
+}
+
+function sliderRow(parent, name, min, max, value, onInput, step) {
+  const label = el("div", { class: "slider-name" }, el("span", { text: name }), el("b", { text: String(value) }));
+  const input = el("input", { type: "range", min: String(min), max: String(max), step: String(step || 1), value: String(value) });
+  input.addEventListener("input", () => {
+    label.querySelector("b").textContent = input.value;
+    onInput(parseFloat(input.value));
+  });
+  parent.appendChild(label);
+  parent.appendChild(input);
+  return input;
+}
+
+function fieldRow(parent, label, value, opts) {
+  opts = opts || {};
+  parent.appendChild(el("div", { class: "field-label", text: label }));
+  const input = el("input", {
+    class: "field", type: opts.decimal ? "text" : "text",
+    inputmode: opts.decimal ? "decimal" : "text",
+    value: value, maxlength: opts.maxlength || "140",
+    placeholder: opts.placeholder || ""
+  });
+  parent.appendChild(input);
+  return input;
+}
+
+function note(parent, text) { parent.appendChild(el("div", { class: "note", text })); }
+function checkRow(parent, label, checked, onChange) {
+  const box = el("input", { type: "checkbox" });
+  box.checked = !!checked;
+  box.addEventListener("change", () => onChange(box.checked));
+  parent.appendChild(el("label", { class: "check" }, box, el("span", { text: label })));
+  return box;
+}
+
+/* ---------- history / change ---------- */
+function afterChange(at) {
+  const p = STUDIO.project;
+  if (!p) return;
+  const at2 = at === undefined || at < 0 ? start(p, p.selected) : at;
+  applyGains(p);
+  fitCanvas();
+  seek(at2, true);
+  paint();
+  onCursor();
+  renderStrip();
+  saveDraft();
+}
+
+function change(fn, at) {
+  const p = STUDIO.project;
+  if (!p) return false;
+  const before = snapshot(p);
+  try { fn(p); } catch (e) {
+    STUDIO.project = restore(before);
+    toast(e.message || String(e));
+    return false;
+  }
+  const after = snapshot(STUDIO.project);
+  if (before === after) return false;
+  STUDIO.past.push(before);
+  if (STUDIO.past.length > MAX_PAST) STUDIO.past.shift();
+  STUDIO.future.length = 0;
+  afterChange(at);
+  return true;
+}
+
+/* ---------- draft ---------- */
+function saveDraft() {
+  const p = STUDIO.project;
+  if (!p) return;
+  try {
+    const data = { project: snapshot(p), names: p.clips.map(c => c.name), theme: STUDIO.theme };
+    localStorage.setItem("sghir.draft", JSON.stringify(data));
+  } catch (e) {}
+}
+function loadDraft() {
+  try {
+    const raw = localStorage.getItem("sghir.draft");
+    if (!raw) return null;
+    const d = JSON.parse(raw);
+    if (!d || !d.project) return null;
+    return d;
+  } catch (e) { return null; }
+}
+function clearDraft() {
+  try { localStorage.removeItem("sghir.draft"); } catch (e) {}
+  STUDIO.draft = null;
+}
+
+/* wire the engine hooks */
+STUDIO.paint = paint;
+STUDIO.onCursor = onCursor;
+STUDIO.onPlay = onPlay;
+STUDIO.onSelection = function () { renderStrip(); };
+
+'use strict';
+/* ============================================================
+   Editor actions, tool sheets, filmstrip
+   ============================================================ */
+
+/* ---------- opening projects ---------- */
+function openProject(p) {
+  audioReady();
+  STUDIO.project = p;
+  STUDIO.past = [];
+  STUDIO.future = [];
+  P.playing = false;
+  P.cursor = 0;
+  P.activeId = null;
+  releaseAll();
+  editorScreen();
+  for (const c of p.clips) {
+    videoFor(c);
+    thumbnails(c.src, c.length);
+  }
+  applyGains(p);
+  if (p.music) musicFor(p);
+  seek(0, true);
+  paint();
+  onCursor();
+  renderStrip();
+  saveDraft();
+}
+
+STUDIO.openSample = async function () {
+  try {
+    const res = await fetch("sample.mp4");
+    if (!res.ok) throw new Error("Sample unavailable");
+    const blob = await res.blob();
+    const media = await probe(new File([blob], "Afterglow.mp4", { type: blob.type || "video/mp4" }));
+    const p = makeProject([makeClip(media)]);
+    const c = p.clips[0];
+    c.title = "AFTERGLOW";
+    c.scale = 9;
+    openProject(p);
+  } catch (e) {
+    toast("The sample project is not available here. Start a new project instead.");
+  }
+};
+
+STUDIO.pickVideos = function (append) {
+  audioReady();
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "video/*";
+  input.multiple = true;
+  input.style.display = "none";
+  document.body.appendChild(input);
+  input.addEventListener("change", async () => {
+    const files = Array.from(input.files || []);
+    input.remove();
+    if (!files.length) return;
+    const busy = sheet("Reading media", body => note(body, "Opening " + files.length + " file" + (files.length > 1 ? "s" : "") + "…"));
+    const got = [];
+    for (const f of files) {
+      try { got.push(await probe(f)); } catch (e) { toast(e.message); }
+    }
+    busy.close();
+    if (!got.length) { toast("Could not read these files. Choose local videos."); return; }
+    if (got.length !== files.length) toast("Some files could not be opened and were skipped.");
+    if (append && STUDIO.project) {
+      const p = STUDIO.project;
+      change(t => {
+        t.selected = t.clips.length;
+        for (const m of got) t.clips.push(makeClip(m));
+      }, -1);
+      for (const c of STUDIO.project.clips) { videoFor(c); thumbnails(c.src, c.length); }
+      applyGains(STUDIO.project);
+    } else {
+      openProject(makeProject(got.map(makeClip)));
+    }
+  });
+  input.click();
+};
+
+STUDIO.pickMusic = function (sheetRef) {
+  audioReady();
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = "audio/*";
+  input.style.display = "none";
+  document.body.appendChild(input);
+  input.addEventListener("change", async () => {
+    const f = (input.files || [])[0];
+    input.remove();
+    if (!f) return;
+    if (sheetRef) sheetRef.close();
+    try {
+      const m = await probeAudio(f);
+      change(t => { t.music = m; }, P.cursor);
+      musicFor(STUDIO.project);
+    } catch (e) { toast(e.message); }
+  });
+  input.click();
+};
+
+/* ---------- history ---------- */
+STUDIO.undo = function () {
+  if (!STUDIO.past.length) return;
+  STUDIO.future.push(snapshot(STUDIO.project));
+  STUDIO.project = restore(STUDIO.past.pop());
+  relink();
+  afterChange(-1);
+};
+STUDIO.redo = function () {
+  if (!STUDIO.future.length) return;
+  STUDIO.past.push(snapshot(STUDIO.project));
+  STUDIO.project = restore(STUDIO.future.pop());
+  relink();
+  afterChange(-1);
+};
+function relink() {
+  const p = STUDIO.project;
+  for (const c of p.clips) { videoFor(c); thumbnails(c.src, c.length); }
+  applyGains(p);
+  if (p.music) musicFor(p);
+}
+
+/* ---------- transport ---------- */
+STUDIO.toggle = function () { if (P.playing) pause(); else play(); };
+STUDIO.skip = function (n) {
+  const p = STUDIO.project;
+  const next = clamp(p.selected + n, 0, p.clips.length - 1);
+  seek(start(p, next));
+};
+STUDIO.leave = function () {
+  if (P.playing) pause();
+  saveDraft();
+  homeScreen();
+};
+
+/* ---------- simple edits ---------- */
+STUDIO.splitAtCursor = function () {
+  const p = STUDIO.project;
+  const at = pos(p, P.cursor);
+  change(t => split(t, at), -1);
+};
+
+STUDIO.fadeToggle = function () {
+  change(t => { t.clips[t.selected].fade = !t.clips[t.selected].fade; }, P.cursor);
+};
+
+STUDIO.resetSheet = function () {
+  sheet("Reset selected clip?", body => {
+    note(body, "Restore its full duration, original framing, audio and colour. You can undo this.");
+  }, {
+    apply: "Reset",
+    onApply: () => change(t => { t.clips[t.selected] = resetClip(t.clips[t.selected]); }, -1)
+  });
+};
+
+/* ---------- trim ---------- */
+STUDIO.trimSheet = function () {
+  const p = STUDIO.project;
+  const c = p.clips[p.selected];
+  const at = pos(p, P.cursor);
+  let mode = 0;
+  let from, to;
+  sheet("Trim or cut out", body => {
+    note(body, "Source time at playhead   " + precise(at) + "   /   " + precise(c.length));
+    body.appendChild(el("div", { class: "seg" },
+      el("button", { class: "seg-btn on", onclick: e => { mode = 0; segOn(e.target); } }, "Keep this range"),
+      el("button", { class: "seg-btn", onclick: e => { mode = 1; segOn(e.target); } }, "Remove this range")
+    ));
+    from = fieldRow(body, "Start in seconds", seconds(c.in), { decimal: true });
+    to = fieldRow(body, "End in seconds", seconds(c.out), { decimal: true });
+    body.appendChild(el("div", { class: "row" },
+      el("button", { class: "btn grow", onclick: () => { from.value = seconds(at); } }, "Start here"),
+      el("button", { class: "btn grow", onclick: () => { to.value = seconds(at); } }, "End here")
+    ));
+    body.appendChild(el("button", { class: "btn wide", onclick: () => { from.value = "0"; to.value = seconds(c.length); } }, "Full source"));
+    note(body, "Times are source seconds. Keep trims this clip; Remove cuts the range out and keeps both sides.");
+  }, {
+    apply: "Apply",
+    onApply: () => {
+      const a = readSeconds(from.value), b = readSeconds(to.value);
+      if (a < 0 || b > c.length || b <= a || b - a < Math.min(MIN, c.length))
+        throw new Error("Choose at least 0.12 s within the video.");
+      if (mode === 1 && (a < c.in || b > c.out || (a === c.in && b === c.out)))
+        throw new Error("Select part of the trimmed clip to remove.");
+      change(t => {
+        if (mode === 0) { const cur = t.clips[t.selected]; cur.in = 0; cur.out = c.length; }
+        cut(t, a, b, mode === 1);
+      }, -1);
+    }
+  });
+};
+function segOn(btn) {
+  const seg = btn.parentElement;
+  Array.from(seg.children).forEach(b => b.classList.toggle("on", b === btn));
+}
+
+/* ---------- format ---------- */
+STUDIO.formatSheet = function () {
+  const p = STUDIO.project;
+  const s = sheet("Canvas ratio", body => {
+    FORMATS.forEach((name, i) => {
+      body.appendChild(el("button", {
+        class: "list-row" + (i === p.format ? " on" : ""),
+        onclick: () => {
+          s.close();
+          if (i === FORMATS.length - 1) customRatioSheet();
+          else change(t => { t.format = i; }, P.cursor);
+        }
+      }, el("span", { text: name }), i === p.format ? el("span", { class: "tick", text: "✓" }) : null));
+    });
+  });
+  function customRatioSheet() {
+    let w, h;
+    sheet("Custom ratio", body => {
+      w = fieldRow(body, "Ratio width", String(p.customW), { decimal: true });
+      h = fieldRow(body, "Ratio height", String(p.customH), { decimal: true });
+      note(body, "Between 1:4 and 4:1. The canvas follows this ratio everywhere.");
+    }, {
+      apply: "Apply",
+      onApply: () => {
+        const a = parseInt(w.value, 10), b = parseInt(h.value, 10);
+        if (!(a > 0) || !(b > 0) || a / b < 0.25 || a / b > 4)
+          throw new Error("Choose a ratio between 1:4 and 4:1.");
+        change(t => { t.format = FORMATS.length - 1; t.customW = a; t.customH = b; }, P.cursor);
+      }
+    });
+  }
+};
+
+/* ---------- frame ---------- */
+STUDIO.frameSheet = function () {
+  const p = STUDIO.project;
+  const c = Object.assign({}, p.clips[p.selected]);
+  let applyAll = false;
+  let sheetRef = null;
+  sheetRef = sheet("Frame clip", body => {
+    const diagram = el("canvas", { class: "diagram" });
+    diagram.width = 240; diagram.height = 150;
+    body.appendChild(diagram);
+    const draw = () => {
+      const g = diagram.getContext("2d");
+      const W = diagram.width, H = diagram.height;
+      g.clearRect(0, 0, W, H);
+      const ar = ratio(p);
+      const h = Math.min(H - 10, (W - 10) / ar), w = h * ar;
+      const left = (W - w) / 2, top = (H - h) / 2;
+      g.save();
+      g.beginPath(); g.rect(left, top, w, h); g.clip();
+      g.fillStyle = "#000"; g.fillRect(left, top, w, h);
+      const list = M.thumbs.get(c.src);
+      const img = new Image();
+      const idx = Math.min(7, Math.floor(8 * pos(p, P.cursor) / c.length));
+      const tile = list && list[idx];
+      if (tile) {
+        img.onload = () => {
+          const sw = img.width, sh = img.height;
+          const nw = c.angle % 180 === 0 ? c.w : c.h, nh = c.angle % 180 === 0 ? c.h : c.w;
+          const scale = (c.cover ? Math.max(w / nw, h / nh) : Math.min(w / nw, h / nh)) * c.zoom / 100;
+          const offX = -Math.max(0, scale * nw - w) * c.x / 200;
+          const offY = -Math.max(0, scale * nh - h) * c.y / 200;
+          g.save();
+          g.translate(left + w / 2 + offX, top + h / 2 + offY);
+          g.rotate(c.angle * Math.PI / 180);
+          if (c.mirror) g.scale(-1, 1);
+          const dw = (c.angle % 180 === 0 ? c.w : c.h) * scale, dh = (c.angle % 180 === 0 ? c.h : c.w) * scale;
+          g.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+          g.restore();
+        };
+        img.src = tile;
+      }
+      g.restore();
+      g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#d194ff";
+      g.lineWidth = 2;
+      g.strokeRect(left, top, w, h);
+    };
+    draw();
+
+    body.appendChild(el("button", { class: "btn wide", onclick: () => { if (sheetRef) sheetRef.close(); STUDIO.formatSheet(); } },
+      "Canvas     " + ratioName(p) + "    ›"));
+
+    const fit = el("button", { class: "btn grow", onclick: () => { c.cover = !c.cover; fit.textContent = c.cover ? "Fill" : "Fit"; draw(); } }, c.cover ? "Fill" : "Fit");
+    body.appendChild(el("div", { class: "row" }, fit,
+      el("button", { class: "btn grow", onclick: () => { c.angle = (c.angle + 90) % 360; draw(); } }, "Rotate"),
+      el("button", { class: "btn grow", onclick: () => { c.mirror = !c.mirror; draw(); } }, "Mirror")));
+    note(body, "Fit keeps the full frame. Fill crops to the canvas.");
+    sliderRow(body, "Zoom %", 100, 400, c.zoom, v => { c.zoom = v; draw(); });
+    sliderRow(body, "Horizontal", -100, 100, c.x, v => { c.x = v; draw(); });
+    sliderRow(body, "Vertical", -100, 100, c.y, v => { c.y = v; draw(); });
+    checkRow(body, "Apply framing to every clip", applyAll, v => { applyAll = v; });
+  }, {
+    apply: "Apply",
+    onApply: () => change(t => {
+      for (const v of t.clips) {
+        if (applyAll || v.id === c.id) {
+          v.angle = c.angle; v.cover = c.cover; v.mirror = c.mirror;
+          v.x = c.x; v.y = c.y; v.zoom = c.zoom;
+        }
+      }
+    }, P.cursor)
+  });
+};
+
+/* ---------- text ---------- */
+STUDIO.textSheet = function () {
+  const p = STUDIO.project;
+  const c = Object.assign({}, p.clips[p.selected]);
+  let style = c.style, ink = c.ink;
+  let area = null;
+  sheet("Text layer", body => {
+    area = el("textarea", { class: "field area", maxlength: "140", placeholder: "Your text", rows: "3" });
+    area.value = c.title;
+    body.appendChild(area);
+    body.appendChild(el("div", { class: "field-label", text: "Style" }));
+    const styleWrap = el("div", { class: "seg" });
+    ["Bold", "Caption box", "Classic serif"].forEach((n, i) => {
+      const b = el("button", { class: "seg-btn" + (i === style ? " on" : ""), onclick: () => { style = i; segOn(b); } }, n);
+      styleWrap.appendChild(b);
+    });
+    body.appendChild(styleWrap);
+    body.appendChild(el("div", { class: "field-label", text: "Colour" }));
+    const inkWrap = el("div", { class: "swatches" });
+    INKS.forEach((col, i) => {
+      const sw = el("button", {
+        class: "swatch" + (col === ink ? " on" : ""), style: "background:" + col,
+        onclick: () => { ink = col; Array.from(inkWrap.children).forEach((x, j) => x.classList.toggle("on", j === i)); }
+      });
+      inkWrap.appendChild(sw);
+    });
+    body.appendChild(inkWrap);
+    sliderRow(body, "Size", 3, 20, c.scale, v => { c.scale = v; });
+    sliderRow(body, "Horizontal", 0, 100, c.textX, v => { c.textX = v; });
+    sliderRow(body, "Vertical", 0, 100, c.textY, v => { c.textY = v; });
+    note(body, "Text stays on this clip. Split the clip to time different captions. Clear the field to remove it.");
+  }, {
+    apply: "Apply",
+    onApply: () => {
+      const t = area.value.trim();
+      if (t.split("\n").length > 3) throw new Error("Use up to three lines.");
+      change(proj => {
+        const clip = proj.clips.find(x => x.id === c.id) || proj.clips[proj.selected];
+        clip.title = t; clip.style = style; clip.ink = ink;
+        clip.scale = c.scale; clip.textX = c.textX; clip.textY = c.textY;
+      }, P.cursor);
+    }
+  });
+};
+
+/* ---------- audio ---------- */
+STUDIO.audioSheet = function () {
+  const p = STUDIO.project;
+  const c = p.clips[p.selected];
+  let vol = c.volume, musicLevel = p.musicLevel, muted = c.volume === 0;
+  const ref = sheet("Audio mixer", body => {
+    if (c.hasAudio) sliderRow(body, "Clip volume %", 0, 150, c.volume, v => { vol = v; });
+    else note(body, "No source audio on this clip.");
+    if (p.music) {
+      note(body, "The soundtrack starts at the beginning and loops to the end.");
+      sliderRow(body, "Soundtrack %", 0, 100, p.musicLevel, v => { musicLevel = v; });
+      note(body, "Music: " + p.music.name);
+    }
+    body.appendChild(el("button", { class: "btn wide", onclick: () => STUDIO.pickMusic(ref) }, p.music ? "Replace music" : "+  Add music"));
+    if (p.music) {
+      body.appendChild(el("button", { class: "btn wide", onclick: () => {
+        ref.close();
+        change(t => { t.music = null; t.musicLevel = 30; }, P.cursor);
+        if (M.music) { try { M.music.el.pause(); M.music.el.remove(); M.music.gain.disconnect(); } catch (e) {} M.music = null; }
+      } }, "Remove music"));
+    }
+    if (c.hasAudio) checkRow(body, "Mute this clip", muted, v => { muted = v; });
+  }, {
+    apply: "Apply",
+    onApply: () => change(t => {
+      const clip = t.clips.find(x => x.id === c.id) || t.clips[t.selected];
+      clip.volume = muted ? 0 : (vol === 0 && c.volume === 0 ? 100 : vol);
+      t.musicLevel = musicLevel;
+    }, P.cursor)
+  });
+};
+
+/* ---------- looks / speed / adjust ---------- */
+STUDIO.looksSheet = function () {
+  const p = STUDIO.project;
+  listSheet("Clip filter", LOOKS, p.clips[p.selected].look, i => change(t => { t.clips[t.selected].look = i; }, P.cursor));
+};
+
+STUDIO.speedSheet = function () {
+  const p = STUDIO.project;
+  const cur = p.clips[p.selected].speed;
+  let sel = SPEEDS.indexOf(cur);
+  if (sel < 0) sel = 3;
+  listSheet("Clip speed", SPEEDS.map(s => s + "×"), sel, i => change(t => { t.clips[t.selected].speed = SPEEDS[i]; }, -1));
+};
+
+STUDIO.adjustSheet = function () {
+  const p = STUDIO.project;
+  const c = Object.assign({}, p.clips[p.selected]);
+  let all = false;
+  sheet("Colour", body => {
+    sliderRow(body, "Brightness", -100, 100, c.light, v => { c.light = v; });
+    sliderRow(body, "Contrast", -100, 100, c.contrast, v => { c.contrast = v; });
+    sliderRow(body, "Saturation", -100, 100, c.saturation, v => { c.saturation = v; });
+    checkRow(body, "Match colour and filter across clips", all, v => { all = v; });
+  }, {
+    apply: "Apply",
+    onApply: () => change(t => {
+      for (const x of t.clips) {
+        if (x.id === c.id || all) {
+          x.light = c.light; x.saturation = c.saturation; x.contrast = c.contrast; x.look = c.look;
+        }
+      }
+    }, P.cursor)
+  });
+};
+
+/* ---------- clips ---------- */
+STUDIO.manageSheet = function () {
+  const p = STUDIO.project;
+  const k = p.selected;
+  const s = sheet("Clip " + (k + 1) + " of " + p.clips.length, body => {
+    const rows = [
+      ["Duplicate", () => change(t => {
+        const copy = Object.assign({}, t.clips[t.selected], { id: null });
+        t.clips.splice(k + 1, 0, copy);
+        t.selected++;
+        afterClone(t);
+      }, -1)],
+      ["Move left", () => change(t => move(t, k - 1), -1)],
+      ["Move right", () => change(t => move(t, k + 1), -1)],
+      ["Delete clip", () => {
+        if (p.clips.length === 1) { toast("Keep one clip in your project."); return; }
+        change(t => { t.clips.splice(k, 1); t.selected = Math.min(k, t.clips.length - 1); }, -1);
+      }],
+      ["Add videos", () => STUDIO.pickVideos(true)],
+      ["Jump to clip…", () => { s.close(); jumpSheet(); }],
+      ["Record a new clip", () => { s.close(); STUDIO.record(); }]
+    ];
+    rows.forEach(([name, fn]) => body.appendChild(el("button", { class: "list-row", onclick: () => { s.close(); fn(); } }, el("span", { text: name }))));
+  });
+  function afterClone(t) {
+    // duplicate needs a fresh id and its own video element
+    const dup = t.clips[t.selected];
+    dup.id = "c" + Math.random().toString(36).slice(2, 9);
+    videoFor(dup);
+  }
+  function jumpSheet() {
+    const items = p.clips.map((c, j) => "Clip " + (j + 1) + "    ·    " + precise(span(c)));
+    listSheet("Jump to", items, p.selected, j => seek(start(p, j)));
+  }
+};
+
+/* ---------- record ---------- */
+STUDIO.record = function () {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    toast("This browser cannot record. Import a video instead.");
+    return;
+  }
+  const types = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+  const mime = types.find(t => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+  if (!mime) { toast("This browser cannot record. Import a video instead."); return; }
+  let stream = null, rec = null, chunks = [], stopped = false;
+  const s = sheet("Record a clip", body => {
+    const v = el("video", { class: "rec-preview", playsinline: true, autoplay: true, muted: true });
+    body.appendChild(v);
+    note(body, "Uses this device's camera and microphone. Tap Record to start, Stop to finish.");
+    const status = el("div", { class: "note", text: "" });
+    body.appendChild(status);
+    const startBtn = el("button", { class: "btn primary wide", onclick: async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: true });
+        v.srcObject = stream;
+        rec = new MediaRecorder(stream, { mimeType: mime });
+        chunks = [];
+        rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+        rec.onstop = async () => {
+          const type = (mime.split(";")[0]);
+          const blob = new Blob(chunks, { type });
+          stream.getTracks().forEach(t => t.stop());
+          try {
+            const media = await probe(new File([blob], "Take.mp4", { type }));
+            const p = STUDIO.project;
+            if (p) {
+              change(t => { t.selected = t.clips.length; t.clips.push(makeClip(media)); }, -1);
+              for (const c of STUDIO.project.clips) { videoFor(c); thumbnails(c.src, c.length); }
+            } else openProject(makeProject([makeClip(media)]));
+          } catch (e) { toast("Could not use this recording."); }
+        };
+        rec.start();
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        status.textContent = "Recording…";
+      } catch (e) {
+        toast("Camera unavailable. Import a video instead.");
+      }
+    } }, "Record");
+    const stopBtn = el("button", { class: "btn wide", disabled: true, onclick: () => {
+      if (rec && rec.state !== "inactive") rec.stop();
+      s.close();
+    } }, "Stop");
+    body.appendChild(startBtn);
+    body.appendChild(stopBtn);
+  }, { onClose: () => {
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (rec && rec.state !== "inactive") rec.stop();
+  } });
+};
+
+/* ---------- theme / privacy / draft ---------- */
+STUDIO.themeSheet = function () {
+  listSheet("Studio theme", THEMES, STUDIO.theme, i => { applyTheme(i); homeScreen(); });
+};
+
+STUDIO.privacySheet = function () {
+  const policy =
+    "SGHIR Studio — web edition\n\n" +
+    "Studio uses the video and audio files you choose to preview and export your edits inside this browser tab. " +
+    "Nothing is uploaded: there is no account, no analytics, no ads and no server that receives your media. " +
+    "The page itself is static and only loads its own files.\n\n" +
+    "Your last edit's settings (cuts, titles, colour, framing) are kept in this browser's local storage so you can pick it up again. " +
+    "The video files themselves are not stored; after a reload you re-select the same files.\n\n" +
+    "Exports are produced on this device. Sharing only happens when you choose Save or Share, and the app you share to has its own privacy practices.\n\n" +
+    "Use Clear local data to remove the saved edit and the chosen theme.";
+  sheet("Privacy & local data", body => {
+    body.appendChild(el("div", { class: "policy", text: policy }));
+    body.appendChild(el("button", { class: "btn wide", onclick: () => {
+      clearDraft();
+      applyTheme(0);
+      toast("Local data cleared.");
+      homeScreen();
+    } }, "Clear local data"));
+  });
+};
+
+STUDIO.resumeDraft = function () {
+  const d = STUDIO.draft;
+  if (!d) return;
+  let p;
+  try { p = restore(d.project); } catch (e) { toast("Draft unavailable."); return; }
+  const names = d.names || [];
+  const input = document.createElement("input");
+  input.type = "file"; input.accept = "video/*"; input.multiple = true; input.style.display = "none";
+  document.body.appendChild(input);
+  toast("Select the same videos again, in the same order.");
+  input.addEventListener("change", async () => {
+    const files = Array.from(input.files || []);
+    input.remove();
+    if (!files.length) return;
+    const media = [];
+    for (const f of files) { try { media.push(await probe(f)); } catch (e) {} }
+    if (!media.length) { toast("Could not read these files."); return; }
+    // match by name first, then by position
+    const used = new Set();
+    p.clips.forEach((c, i) => {
+      let pick = media.find((m, j) => !used.has(j) && m.name === names[i]);
+      if (!pick) {
+        const byPos = media[i];
+        if (byPos && !used.has(media.indexOf(byPos))) pick = byPos;
+      }
+      if (!pick) return;
+      used.add(media.indexOf(pick));
+      c.src = pick.src; c.name = pick.name; c.type = pick.type;
+      c.w = pick.w; c.h = pick.h;
+      c.length = pick.length;
+      c.in = Math.min(c.in, c.length); c.out = Math.min(c.out, c.length);
+    });
+    openProject(p);
+  });
+  input.click();
+};
+
+/* ---------- filmstrip ---------- */
+const STRIP = { zoom: 1, base: 0.018, dragging: null, blocks: [], inner: null };
+
+function stripPx() { return STRIP.base * STRIP.zoom; }
+
+function renderStrip() {
+  const p = STUDIO.project;
+  const host = STUDIO.stripEl;
+  if (!p || !host) return;
+  const px = stripPx();
+  host.innerHTML = "";
+  STRIP.blocks = [];
+  const inner = el("div", { class: "strip-inner" });
+  STRIP.inner = inner;
+  const tot = total(p);
+  inner.style.width = Math.max(host.clientWidth, tot * px + 40) + "px";
+  let acc = 0;
+  p.clips.forEach((c, i) => {
+    const w = Math.max(18, span(c) * px);
+    const block = el("div", { class: "clip-block" + (i === p.selected ? " sel" : "") });
+    block.style.left = acc + "px";
+    block.style.width = w + "px";
+    const tiles = M.thumbs.get(c.src) || [];
+    const tileW = 48;
+    const n = Math.max(1, Math.min(24, Math.floor(w / tileW)));
+    for (let t = 0; t < n; t++) {
+      const tile = el("div", { class: "tile" });
+      if (tiles.length) tile.style.backgroundImage = "url(" + tiles[Math.min(7, Math.floor(t * 8 / n))] + ")";
+      tile.style.left = t * (w / n) + "px";
+      tile.style.width = w / n + 0.5 + "px";
+      block.appendChild(tile);
+    }
+    block.appendChild(el("div", { class: "clip-tag", text: (i + 1) + " · " + time(span(c)) }));
+    if (i === p.selected) {
+      const l = el("div", { class: "handle l" });
+      const r = el("div", { class: "handle r" });
+      l.dataset.edge = "l"; r.dataset.edge = "r";
+      block.appendChild(l); block.appendChild(r);
+    }
+    inner.appendChild(block);
+    STRIP.blocks.push(block);
+    acc += w;
+  });
+  const ph = el("div", { class: "playhead", id: "playhead" });
+  inner.appendChild(ph);
+  host.appendChild(inner);
+  host.onscroll = () => stripPlayhead();
+  attachStripEvents(host, inner);
+  stripPlayhead();
+}
+
+/* reposition blocks without rebuilding (used while dragging a trim handle) */
+function stripReflow() {
+  const p = STUDIO.project;
+  const host = STUDIO.stripEl;
+  if (!p || !host || !STRIP.inner) return;
+  const px = stripPx();
+  let acc = 0;
+  p.clips.forEach((c, i) => {
+    const b = STRIP.blocks[i];
+    if (!b) return;
+    const w = Math.max(18, span(c) * px);
+    b.style.left = acc + "px";
+    b.style.width = w + "px";
+    b.classList.toggle("sel", i === p.selected);
+    const tiles = b.querySelectorAll(".tile");
+    tiles.forEach((t, j) => {
+      t.style.left = j * (w / tiles.length) + "px";
+      t.style.width = w / tiles.length + 0.5 + "px";
+    });
+    const tag = b.querySelector(".clip-tag");
+    if (tag) tag.textContent = (i + 1) + " · " + time(span(c));
+    acc += w;
+  });
+  STRIP.inner.style.width = Math.max(host.clientWidth, acc + 40) + "px";
+  stripPlayhead();
+}
+
+function stripPlayhead() {
+  const p = STUDIO.project;
+  const host = STUDIO.stripEl;
+  if (!p || !host) return;
+  const ph = document.getElementById("playhead");
+  if (!ph) return;
+  const x = P.cursor * stripPx();
+  ph.style.transform = "translateX(" + x + "px)";
+  if (P.playing) {
+    const left = host.scrollLeft, right = left + host.clientWidth;
+    if (x < left + 20 || x > right - 40) host.scrollLeft = Math.max(0, x - host.clientWidth * 0.35);
+  }
+}
+
+function attachStripEvents(host, inner) {
+  const px = () => stripPx();
+  let drag = null;
+
+  const msAt = clientX => {
+    const rect = inner.getBoundingClientRect();
+    return Math.max(0, (clientX - rect.left) / px());
+  };
+
+  inner.addEventListener("pointerdown", e => {
+    const edge = e.target.dataset && e.target.dataset.edge;
+    const p = STUDIO.project;
+    if (!p) return;
+    if (edge) {
+      const c = p.clips[p.selected];
+      drag = { kind: "trim", edge, x0: e.clientX, in0: c.in, out0: c.out, c, before: snapshot(p) };
+      inner.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
+    const block = e.target.closest ? e.target.closest(".clip-block") : null;
+    const idx = block ? Array.from(inner.querySelectorAll(".clip-block")).indexOf(block) : -1;
+    if (idx >= 0 && idx !== p.selected) {
+      const at = start(p, idx) + Math.min(span(p.clips[idx]) - 1, Math.max(0, msAt(e.clientX) - start(p, idx)));
+      seek(at);
+      return;
+    }
+    drag = { kind: "seek" };
+    seek(msAt(e.clientX));
+    inner.setPointerCapture(e.pointerId);
+  });
+
+  inner.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const p = STUDIO.project;
+    if (!p) return;
+    if (drag.kind === "seek") { seek(msAt(e.clientX)); return; }
+    const dxMs = (e.clientX - drag.x0) / px();
+    const c = drag.c;
+    if (drag.edge === "l") {
+      c.in = clamp(Math.round(drag.in0 + dxMs), 0, c.out - MIN);
+    } else {
+      c.out = clamp(Math.round(drag.out0 + dxMs), c.in + MIN, c.length);
+    }
+    fitCanvas();
+    seek(P.cursor, true);
+    paint();
+    onCursor();
+    stripReflow();
+    drag.moved = true;
+  });
+
+  const end = () => {
+    if (!drag) return;
+    const p = STUDIO.project;
+    if (drag.kind === "trim" && drag.moved && p) {
+      const before = drag.before;
+      const after = snapshot(p);
+      if (before !== after) {
+        STUDIO.past.push(before);
+        if (STUDIO.past.length > MAX_PAST) STUDIO.past.shift();
+        STUDIO.future.length = 0;
+        saveDraft();
+      }
+    }
+    drag = null;
+  };
+  inner.addEventListener("pointerup", end);
+  inner.addEventListener("pointercancel", end);
+}
+
+STUDIO.zoomStrip = function (factor) {
+  if (factor === 0) STRIP.zoom = 1;
+  else STRIP.zoom = clamp(STRIP.zoom * factor, 0.25, 12);
+  const label = document.getElementById("zoomLabel");
+  if (label) label.textContent = (STRIP.zoom < 10 ? STRIP.zoom.toFixed(1).replace(".0", "") : Math.round(STRIP.zoom)) + "×";
+  renderStrip();
+};
+STUDIO.stripDirty = function () { renderStrip(); };
+
+'use strict';
+/* ============================================================
+   Export
+   1. Instant cut  — stream copy (no re-encode) for a plain trim
+   2. Fast export  — WebCodecs encode, faster than real time
+   3. Real-time    — MediaRecorder fallback for old browsers
+   ============================================================ */
+
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+const EXPORT_FPS = 30;
+const MBX = { blobs: new Map(), inputs: new Map(), audio: new Map(), musicBuf: null };
+
+const hasFast = () => !!(window.MB && window.VideoEncoder && window.AudioEncoder);
+
+function pickMime() {
+  const types = [
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4;codecs=avc1.4d002a,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm"
+  ];
+  if (!window.MediaRecorder) return null;
+  for (const t of types) {
+    try { if (MediaRecorder.isTypeSupported(t)) return t; } catch (e) {}
+  }
+  return null;
+}
+
+/* ---------- what this project can do ---------- */
+function plainCut(c) {
+  return !c.title && c.angle === 0 && !c.mirror && !c.cover && c.zoom === 100 &&
+    c.x === 0 && c.y === 0 && c.look === 0 && c.light === 0 && c.contrast === 0 &&
+    c.saturation === 0 && c.speed === 1 && !c.fade && c.volume === 100;
+}
+function canInstant(p) {
+  if (!window.MB || p.clips.length !== 1 || p.music || p.format !== 0) return false;
+  const c = p.clips[0];
+  return plainCut(c) && /mp4|m4v|mov/i.test(c.type || "") ;
+}
+
+/* ---------- mediabunny helpers ---------- */
+async function clipBlob(clip) {
+  if (MBX.blobs.has(clip.src)) return MBX.blobs.get(clip.src);
+  const res = await fetch(clip.src);
+  const blob = await res.blob();
+  MBX.blobs.set(clip.src, blob);
+  return blob;
+}
+async function clipInput(clip) {
+  if (MBX.inputs.has(clip.src)) return MBX.inputs.get(clip.src);
+  const blob = await clipBlob(clip);
+  const input = new MB.Input({ formats: MB.ALL_FORMATS, source: new MB.BlobSource(blob) });
+  MBX.inputs.set(clip.src, input);
+  return input;
+}
+function closeSources() {
+  for (const input of MBX.inputs.values()) { try { input.dispose && input.dispose(); } catch (e) {} }
+  MBX.inputs.clear();
+  MBX.blobs.clear();
+  MBX.audio.clear();
+  MBX.musicBuf = null;
+}
+
+async function decodeClipAudio(clip) {
+  if (!clip.hasAudio || clip.volume <= 0) return null;
+  const ctx = audioReady();
+  const blob = await clipBlob(clip);
+  const data = await blob.arrayBuffer();
+  return await new Promise((resolve, reject) => {
+    const p = ctx.decodeAudioData(data, resolve, reject);
+    if (p && p.then) p.then(resolve, reject);
+  });
+}
+async function decodeMusic(music) {
+  if (MBX.musicBuf) return MBX.musicBuf;
+  const ctx = audioReady();
+  const res = await fetch(music.src);
+  const data = await res.arrayBuffer();
+  MBX.musicBuf = await new Promise((resolve, reject) => {
+    const p = ctx.decodeAudioData(data, resolve, reject);
+    if (p && p.then) p.then(resolve, reject);
+  });
+  return MBX.musicBuf;
+}
+
+/* audio for one clip's slice of the timeline, music mixed in */
+async function audioSegment(p, clip, startMs) {
+  const secs = Math.max(0.02, span(clip) / 1000);
+  const rate = 48000;
+  const off = new OfflineAudioContext(2, Math.ceil(secs * rate), rate);
+  let any = false;
+  if (clip.hasAudio && clip.volume > 0) {
+    try {
+      const buf = await decodeClipAudio(clip);
+      if (buf) {
+        const src = off.createBufferSource();
+        src.buffer = buf;
+        src.playbackRate.value = clip.speed;
+        const g = off.createGain();
+        g.gain.value = clip.volume / 100;
+        src.connect(g).connect(off.destination);
+        src.start(0, clip.in / 1000, Math.min((clip.out - clip.in) / 1000, secs * clip.speed + 0.05));
+        any = true;
+      }
+    } catch (e) { /* silent clip */ }
+  }
+  if (p.music && p.musicLevel > 0) {
+    try {
+      const m = await decodeMusic(p.music);
+      if (m) {
+        const src = off.createBufferSource();
+        src.buffer = m;
+        src.loop = true;
+        const g = off.createGain();
+        g.gain.value = p.musicLevel / 100;
+        src.connect(g).connect(off.destination);
+        src.start(0, (startMs / 1000) % Math.max(0.05, m.duration), secs);
+        any = true;
+      }
+    } catch (e) {}
+  }
+  if (!any) return null;
+  return await off.startRendering();
+}
+
+/* ---------- 1. instant cut ---------- */
+async function exportInstant(p, onProgress) {
+  const c = p.clips[0];
+  const input = await clipInput(c);
+  const output = new MB.Output({ format: new MB.Mp4OutputFormat(), target: new MB.BufferTarget() });
+  const conversion = await MB.Conversion.init({
+    input, output,
+    trim: { start: Math.max(0, c.in / 1000), end: Math.min(c.length, c.out) / 1000 },
+    video: {},
+    audio: {},
+    showWarnings: false
+  });
+  if (!conversion.isValid) throw new Error("This file cannot be copied without re-encoding.");
+  conversion.onProgress = pr => onProgress && onProgress(pr);
+  await conversion.execute();
+  const buf = output.target.buffer;
+  if (!buf) throw new Error("The copy produced no data.");
+  return new Blob([buf], { type: "video/mp4" });
+}
+
+/* which codecs this browser can actually encode */
+async function audioCodecFor() {
+  const ok = async cfg => {
+    if (!window.AudioEncoder || !AudioEncoder.isConfigSupported) return false;
+    try { const r = await AudioEncoder.isConfigSupported(cfg); return !!(r && r.supported); } catch (e) { return false; }
+  };
+  if (await ok({ codec: "mp4a.40.2", sampleRate: 48000, numberOfChannels: 2, bitrate: 192000 })) return "aac";
+  if (await ok({ codec: "opus", sampleRate: 48000, numberOfChannels: 2, bitrate: 160000 })) return "opus";
+  return null;
+}
+async function videoCodecFor(W, H, level, allowAvc) {
+  if (!window.VideoEncoder || !VideoEncoder.isConfigSupported) return null;
+  const br = bitrate(W, H, level);
+  if (allowAvc) {
+    for (const codec of ["avc1.640028", "avc1.4D401F", "avc1.42E01E"]) {
+      try {
+        const r = await VideoEncoder.isConfigSupported({ codec, width: W, height: H, bitrate: br, framerate: EXPORT_FPS });
+        if (r && r.supported) return "avc";
+      } catch (e) {}
+    }
+  }
+  for (const codec of ["vp09.00.10.08", "vp8"]) {
+    try {
+      const r = await VideoEncoder.isConfigSupported({ codec, width: W, height: H, bitrate: br, framerate: EXPORT_FPS });
+      if (r && r.supported) return codec.startsWith("vp09") ? "vp9" : "vp8";
+    } catch (e) {}
+  }
+  return null;
+}
+
+/* ---------- 2. fast export (WebCodecs) ---------- */
+async function exportFast(p, W, H, level, onProgress, cancelled) {
+  const durMs = total(p);
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+
+  const wantsAudio = p.clips.some(c => c.hasAudio && c.volume > 0) || (p.music && p.musicLevel > 0);
+  const aCodec0 = wantsAudio ? await audioCodecFor() : null;
+  const avcOk = await videoCodecFor(W, H, level, true);
+  const vpOk = await videoCodecFor(W, H, level, false);
+  // iPhone/Safari encode AAC + H.264 into MP4. Chrome has no AAC, so it gets WebM with Opus.
+  let useWebm, vCodec, aCodec;
+  if (avcOk && (aCodec0 === "aac" || !aCodec0)) { useWebm = false; vCodec = "avc"; aCodec = aCodec0; }
+  else if (vpOk) { useWebm = true; vCodec = await videoCodecFor(W, H, level, false); aCodec = aCodec0 === "opus" ? "opus" : null; }
+  else if (avcOk) { useWebm = false; vCodec = "avc"; aCodec = null; }
+  else throw new Error("This browser cannot encode video with WebCodecs.");
+  const format = useWebm ? new MB.WebMOutputFormat() : new MB.Mp4OutputFormat();
+  const output = new MB.Output({ format, target: new MB.BufferTarget() });
+  const videoSource = new MB.CanvasSource(canvas, {
+    codec: vCodec,
+    bitrate: bitrate(W, H, level),
+    keyFrameInterval: 2
+  });
+  output.addVideoTrack(videoSource, { frameRate: EXPORT_FPS });
+
+  const withAudio = !!aCodec;
+  let audioSource = null;
+  if (withAudio) {
+    audioSource = new MB.AudioBufferSource({ codec: aCodec, bitrate: aCodec === "aac" ? 192000 : 160000, numberOfChannels: 2, sampleRate: 48000 });
+    output.addAudioTrack(audioSource);
+  }
+
+  await output.start();
+
+  // audio first: it is fast and keeps memory low (one clip decoded at a time)
+  if (audioSource) {
+    let acc = 0;
+    for (const c of p.clips) {
+      const seg = await audioSegment(p, c, acc);
+      if (seg) await audioSource.add(seg);
+      acc += span(c);
+      if (cancelled()) { audioSource.close(); throw new Error("cancelled"); }
+    }
+    audioSource.close();
+  }
+
+  // video: decode straight from the source streams, no seeking
+  let done = 0;
+  const totalFrames = p.clips.reduce((n, c) => n + Math.max(1, Math.round(span(c) / 1000 * EXPORT_FPS)), 0);
+  let timeline = 0;
+  for (const c of p.clips) {
+    const frames = Math.max(1, Math.round(span(c) / 1000 * EXPORT_FPS));
+    const step = span(c) / frames;
+    const times = [];
+    for (let i = 0; i < frames; i++) {
+      times.push((c.in + i * step * c.speed) / 1000);
+    }
+    let input = null, track = null, sink = null;
+    try {
+      input = await clipInput(c);
+      track = await input.getPrimaryVideoTrack();
+      if (track) sink = new MB.CanvasSink(track, { width: c.w, height: c.h, fit: "fill" });
+    } catch (e) { sink = null; }
+
+    let i = 0;
+    if (sink) {
+      for await (const wrapped of sink.canvasesAtTimestamps(times)) {
+        if (cancelled()) { videoSource.close(); throw new Error("cancelled"); }
+        const localMs = i * step;
+        const absMs = timeline + localMs;
+        drawComposite(ctx, W, H, c, localMs, wrapped ? wrapped.canvas : null);
+        await videoSource.add(absMs / 1000, step / 1000);
+        i++;
+        done++;
+        if (onProgress && (done % 5 === 0)) onProgress(done / totalFrames, absMs / 1000);
+      }
+    }
+    // any frames the decoder could not produce (should be none) are filled black
+    while (i < frames) {
+      const localMs = i * step;
+      drawComposite(ctx, W, H, c, localMs, null);
+      await videoSource.add((timeline + localMs) / 1000, step / 1000);
+      i++; done++;
+    }
+    timeline += span(c);
+    if (onProgress) onProgress(done / totalFrames, timeline / 1000);
+  }
+
+  videoSource.close();
+  await output.finalize();
+  const buf = output.target.buffer;
+  if (!buf) throw new Error("The encoder produced no data.");
+  return new Blob([buf], { type: useWebm ? "video/webm" : "video/mp4" });
+}
+
+/* ---------- 3. real-time fallback ---------- */
+function startRealtime(W, H, level, mime, onDone) {
+  const p = STUDIO.project;
+  const dur = total(p);
+  audioReady();
+  const canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext("2d", { alpha: false });
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+  const stream = canvas.captureStream(30);
+  M.recDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+  let rec;
+  try {
+    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bitrate(W, H, level), audioBitsPerSecond: 192000 });
+  } catch (e) { toast("This browser refused the encoder."); return null; }
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  try { M.master.disconnect(); } catch (e) {}
+  try { M.master.connect(M.recDest); } catch (e) {}
+  rec.onstop = () => {
+    try { M.master.disconnect(); } catch (e) {}
+    try { M.master.connect(M.ctx.destination); } catch (e) {}
+    onDone(new Blob(chunks, { type: mime.split(";")[0] }));
+  };
+  STUDIO.exportCtx = ctx;
+  seek(0, true);
+  rec.start(1000);
+  play();
+  return { rec, stop: () => { pause(); STUDIO.exportCtx = null; try { if (rec.state !== "inactive") rec.stop(); } catch (e) {} } };
+}
+
+/* ---------- composite drawing from an arbitrary frame ---------- */
+function drawComposite(ctx, W, H, c, ms, source) {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.globalAlpha = 1;
+  ctx.filter = "none";
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0, 0, W, H);
+  if (source) {
+    const look = lookFilter(c);
+    const nw = c.w, nh = c.h;
+    const swap = c.angle % 180 !== 0;
+    const ew = swap ? nh : nw, eh = swap ? nw : nh;
+    const scale = (c.cover ? Math.max(W / ew, H / eh) : Math.min(W / ew, H / eh)) * c.zoom / 100;
+    const offX = -Math.max(0, scale * ew - W) * c.x / 200;
+    const offY = -Math.max(0, scale * eh - H) * c.y / 200;
+    ctx.save();
+    if (look.css) ctx.filter = look.css;
+    ctx.translate(W / 2 + offX, H / 2 + offY);
+    if (c.angle) ctx.rotate(c.angle * Math.PI / 180);
+    if (c.mirror) ctx.scale(-1, 1);
+    try { ctx.drawImage(source, -nw * scale / 2, -nh * scale / 2, nw * scale, nh * scale); } catch (e) {}
+    ctx.restore();
+    if (look.tone) {
+      if (Math.max.apply(null, look.tone) > 1) {
+        const top = Math.max.apply(null, look.tone);
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.fillStyle = "rgba(255,255,255," + (top - 1).toFixed(3) + ")";
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+      }
+      toneMultiply(ctx, W, H, look.tone);
+    }
+  }
+  if (c.title) drawText(ctx, W, H, c);
+  if (c.fade) {
+    const len = span(c);
+    const t = Math.max(0, Math.min(len, ms));
+    const ramp = Math.min(420, Math.max(1, len / 3));
+    const f = Math.min(1, Math.min(t, len - t) / ramp);
+    if (f < 1) {
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0," + (1 - Math.max(0, f)).toFixed(3) + ")";
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+  }
+}
+
+/* ---------- UI ---------- */
+STUDIO.exportSheet = function () {
+  const p = STUDIO.project;
+  if (!p) return;
+  pause();
+  const instant = canInstant(p);
+  const fast = hasFast();
+  const mime = pickMime();
+
+  const sizes = [];
+  for (const preset of [0, 2160, 1440, 1080, 720, 480]) {
+    const s = outSize(p, preset);
+    const maxSide = Math.max(s[0], s[1]), minSide = Math.min(s[0], s[1]);
+    if (maxSide > 3840 || minSide > 2160) continue;
+    if (IS_IOS && maxSide > 1920) continue;
+    if (sizes.some(x => x[0] === s[0] && x[1] === s[1])) continue;
+    const name = preset === 0 ? (p.format === 0 ? "Source" : "Auto") : preset === 2160 ? "4K / UHD" : preset + "p";
+    sizes.push([name + "   ·   " + s[0] + " × " + s[1], s]);
+  }
+  let res = 0, quality = 1;
+
+  const sheetRef = sheet("Export video", body => {
+    if (!fast && !mime) {
+      note(body, "This browser cannot export video. Open Studio in Safari or Chrome.");
+      return;
+    }
+    if (instant) {
+      body.appendChild(el("div", { class: "callout" },
+        el("b", { text: "Instant cut" }),
+        el("span", { text: "One clip, no effects: the file is copied without re-encoding. Original quality, no waiting, even for a long video." })));
+      body.appendChild(el("button", { class: "btn primary wide", onclick: () => {
+        sheetRef.close();
+        runExport("instant", 0, 0, 0, "video/mp4");
+      } }, "Copy the cut  (original quality)"));
+    }
+    if (fast) {
+      body.appendChild(el("div", { class: "field-label", text: "Resolution  •  " + ratioName(p) }));
+      const resWrap = el("div", { class: "list" });
+      sizes.forEach(([label], i) => {
+        const b = el("button", { class: "list-row" + (i === 0 ? " on" : ""), onclick: () => {
+          res = i;
+          Array.from(resWrap.children).forEach((x, j) => x.classList.toggle("on", j === i));
+          calc();
+        } }, el("span", { text: label }), i === 0 ? el("span", { class: "tick", text: "✓" }) : null);
+        resWrap.appendChild(b);
+      });
+      body.appendChild(resWrap);
+      body.appendChild(el("div", { class: "field-label", text: "Target quality" }));
+      const qWrap = el("div", { class: "seg" });
+      ["Compact", "High quality", "Maximum detail"].forEach((n, i) => {
+        const b = el("button", { class: "seg-btn" + (i === quality ? " on" : ""), onclick: () => { quality = i; segOn(b); calc(); } }, n);
+        qWrap.appendChild(b);
+      });
+      body.appendChild(qWrap);
+      const detail = el("div", { class: "detail" });
+      body.appendChild(detail);
+      const calc = () => {
+        const s = sizes[res][1];
+        const br = bitrate(s[0], s[1], quality);
+        detail.textContent = (br / 1e6).toFixed(1) + " Mbps    ·    ≈ " + (br / 8e9 * total(p)).toFixed(1) + " MB    ·    " + precise(total(p));
+      };
+      calc();
+      note(body, "Encoded on this device, faster than real time. Long projects are limited by the memory of the device, not by the clock.");
+      body.appendChild(el("button", { class: "btn primary wide", onclick: () => {
+        const s = sizes[res][1];
+        sheetRef.close();
+        runExport("fast", s[0], s[1], quality, "video/mp4");
+      } }, "Export MP4"));
+    }
+    if (mime && !fast) {
+      note(body, "This browser has no fast encoder, so the export records the preview in real time.");
+      body.appendChild(el("button", { class: "btn wide", onclick: () => {
+        const s = sizes[res][1];
+        sheetRef.close();
+        runExport("realtime", s[0], s[1], quality, mime);
+      } }, "Export in real time"));
+    }
+    if (instant && !fast) note(body, "Instant cut is the only mode available here.");
+  });
+};
+
+/* ---------- run ---------- */
+async function runExport(mode, W, H, level, mime) {
+  const p = STUDIO.project;
+  if (!p) return;
+  pause();
+  closeSources();
+  let cancelled = false;
+  const started = performance.now();
+  const bar = el("div", { class: "bar" }, el("i"));
+  const status = el("div", { class: "note", text: "Preparing…" });
+  const title = mode === "instant" ? "Copying the cut" : mode === "fast" ? "Exporting" : "Recording in real time";
+  const ref = sheet(title, body => {
+    note(body, mode === "instant" ? "No re-encoding. The video is copied as it is."
+      : mode === "fast" ? (W + " × " + H + "  ·  " + precise(total(p)) + "  ·  MP4")
+      : (W + " × " + H + "  ·  real time  ·  " + (mime.indexOf("mp4") >= 0 ? "MP4" : "WebM")));
+    body.appendChild(bar);
+    body.appendChild(status);
+    body.appendChild(el("button", { class: "btn wide", onclick: () => { cancelled = true; if (rt) rt.stop(); ref.close(); } }, "Cancel"));
+  }, { cancel: "Hide" });
+
+  let rt = null;
+  const onProgress = (f, secs) => {
+    bar.firstChild.style.width = (Math.min(1, f) * 100).toFixed(1) + "%";
+    status.textContent = Math.round(Math.min(1, f) * 100) + "%   ·   " + time(secs * 1000) + " / " + time(total(p));
+  };
+
+  try {
+    let blob;
+    if (mode === "instant") {
+      blob = await exportInstant(p, f => onProgress(f, total(p) * f));
+    } else if (mode === "fast") {
+      blob = await exportFast(p, W, H, level, onProgress, () => cancelled);
+    } else {
+      blob = await new Promise((resolve, reject) => {
+        rt = startRealtime(W, H, level, mime, resolve);
+        if (!rt) reject(new Error("Recording is unavailable."));
+        const watch = () => {
+          if (cancelled) { rt.stop(); reject(new Error("cancelled")); return; }
+          const f = clamp(P.cursor / Math.max(1, total(p)), 0, 1);
+          onProgress(f, P.cursor / 1000);
+          if (!P.playing) { setTimeout(() => { if (!cancelled) rt.stop(); }, 400); return; }
+          requestAnimationFrame(watch);
+        };
+        requestAnimationFrame(watch);
+      });
+    }
+    ref.close();
+    const secs = (performance.now() - started) / 1000;
+    if (blob && blob.size) resultSheet(blob, blob.type || "video/mp4", mode === "instant" ? p.clips[0].w : W, mode === "instant" ? p.clips[0].h : H, secs, mode);
+    else toast("Export failed. Try another resolution.");
+  } catch (e) {
+    ref.close();
+    if (String(e.message) === "cancelled") toast("Export cancelled.");
+    else {
+      toast("Export failed: " + e.message);
+      if (mode === "fast") {
+        sheet("Fast export failed", body => {
+          note(body, e.message);
+          note(body, "You can try a smaller resolution, or record in real time instead.");
+          body.appendChild(el("button", { class: "btn wide", onclick: () => {
+            const m = pickMime();
+            if (!m) { toast("Recording is unavailable."); return; }
+            const s = outSize(p, 1080);
+            runExport("realtime", s[0], s[1], level, m);
+          } }, "Export in real time"));
+        });
+      }
+    }
+  } finally {
+    closeSources();
+  }
+}
+
+function resultSheet(blob, type, W, H, secs, mode) {
+  const file = new File([blob], "SGHIR_Studio_" + stamp() + (type.indexOf("mp4") >= 0 ? ".mp4" : ".webm"), { type });
+  const url = URL.createObjectURL(blob);
+  const mb = (blob.size / 1048576).toFixed(1);
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  const speed = total(STUDIO.project) / 1000 / Math.max(0.1, secs);
+  sheet("Export ready", body => {
+    body.appendChild(el("video", { class: "result-video", src: url, controls: true, playsinline: true }));
+    note(body, W + " × " + H + "  ·  " + mb + " MB  ·  " + (type.indexOf("mp4") >= 0 ? "MP4" : "WebM") +
+      "  ·  " + secs.toFixed(1) + " s" + (mode === "instant" ? "  ·  copied" : speed > 1.05 ? "  ·  " + speed.toFixed(1) + "× faster than real time" : ""));
+    if (canShare) {
+      body.appendChild(el("button", { class: "btn primary wide", onclick: () => {
+        navigator.share({ files: [file], title: "SGHIR Studio" }).catch(() => {});
+      } }, "Save / Share video"));
+    }
+    body.appendChild(el("button", { class: "btn wide", onclick: () => {
+      const a = document.createElement("a");
+      a.href = url; a.download = file.name;
+      document.body.appendChild(a); a.click(); a.remove();
+    } }, canShare ? "Download file" : "Download video"));
+    note(body, IS_IOS
+      ? "On iPhone: tap Save / Share, then Save Video for Photos, or Save to Files."
+      : "The file is saved to your Downloads folder.");
+  });
+}
+
+function stamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, "0");
+  return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "_" + p(d.getHours()) + p(d.getMinutes());
+}
+
+'use strict';
+/* ============================================================
+   Boot
+   ============================================================ */
+
+(function boot() {
+  let theme = 0;
+  try {
+    const t = localStorage.getItem("sghir.theme");
+    if (t !== null) theme = clamp(parseInt(t, 10) || 0, 0, PALETTES.length - 1);
+  } catch (e) {}
+  applyTheme(theme);
+  STUDIO.draft = loadDraft();
+
+  const app = document.getElementById("app");
+  app.appendChild(el("div", { class: "screen" }));
+
+  homeScreen();
+
+  const wakeAudio = () => { audioReady(); };
+  document.addEventListener("pointerdown", wakeAudio, { once: true });
+  document.addEventListener("touchstart", wakeAudio, { once: true });
+
+  window.addEventListener("resize", () => { if (STUDIO.editing) fitCanvas(); });
+  window.addEventListener("orientationchange", () => setTimeout(() => { if (STUDIO.editing) fitCanvas(); }, 250));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && P.playing && !STUDIO.exportCtx) pause();
+  });
+  window.addEventListener("beforeunload", e => {
+    if (STUDIO.project && STUDIO.editing) {
+      saveDraft();
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
