@@ -1599,8 +1599,14 @@ function openProject(p) {
   onCursor();
   renderStrip();
   saveDraft();
-  // first frames land asynchronously: repaint once the decoders have them
-  [200, 700, 1600].forEach(ms => setTimeout(() => { if (STUDIO.editing && !P.playing) paint(); }, ms));
+  // first frames land asynchronously: keep repainting until the decoder has them
+  if (STUDIO.firstFrames) clearInterval(STUDIO.firstFrames);
+  let ticks = 0;
+  STUDIO.firstFrames = setInterval(() => {
+    ticks++;
+    if (!STUDIO.editing || P.playing || ticks > 40) { clearInterval(STUDIO.firstFrames); return; }
+    paint();
+  }, 120);
 }
 
 STUDIO.openSample = async function () {
